@@ -7,8 +7,8 @@ import urllib3
 # disable warnings in logs
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-import urllib3.contrib.pyopenssl
-urllib3.contrib.pyopenssl.inject_into_urllib3()
+# import urllib3.contrib.pyopenssl
+# urllib3.contrib.pyopenssl.inject_into_urllib3()
 
 import requests
 from requests.packages.urllib3.util.retry import Retry
@@ -19,9 +19,13 @@ from requests.adapters import HTTPAdapter
 try:
     from zoneinfo import ZoneInfo
     tz_function = ZoneInfo
-except:
-    from pytz import timezone
-    tz_function = timezone
+except ImportError:
+    try:
+        from backports.zoneinfo import ZoneInfo
+        tz_function = ZoneInfo
+    except:
+        from pytz import timezone
+        tz_function = timezone
 
 
 def get_session_response(url, auth=None, verify=None):
