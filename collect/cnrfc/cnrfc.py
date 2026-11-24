@@ -1,205 +1,178 @@
 """
 collect.cnrfc.cnrfc
-============================================================
+========================================================================================================================
 access CNRFC forecasts
 """
 import datetime as dt
-import io
-import math
-import os
-import zipfile
+import warnings
+
 from bs4 import BeautifulSoup
-from dateutil import parser
-from dotenv import load_dotenv
 import pandas as pd
-import requests
-from collect.cnrfc.gages import *
+
+from xml.etree import ElementTree
+from collect.cnrfc.constants import DETERMINISTIC_PRODUCTS, URL_BASE
 from collect.utils import utils
+from collect.cnrfc.ensemble_products import get_ensemble_product_issue_time
+from collect.cnrfc.gages import RESERVOIR_INFLOW, RESERVOIR_LEVEL_GAGES, RIVER_FORECAST, get_watershed
+from collect.cnrfc._utils import (
+    _find_required_tag,
+    _get_cnrfc_content,
+    _get_forecast_csv,
+    _parse_pacific_time,
+    _raise_if_invalid_id,
+    _apply_conversions,
+    _downloaded_time,
+    _validate_duration,
+    _raise_if_as_pdt,
+    _read_forecast_csv,
+)
 
 
-# load credentials
-load_dotenv()
-
-
-def get_seasonal_trend_tabular(cnrfc_id, water_year):
+def get_gage_group(rvf=True, inflow=False, release=False, ensemble=False):
     """
-    CNRFC Ensemble Product 7, includes Apr-Jul Forecast 90%, 75%, 50%, 25%, and 10% Exceedance, NWS Apr-Jul Forecast,
-    Raw Obs Apr-Jul To Date, Raw Avg Apr-Jul To Date, Raw Daily Observation
-    adapted from data accessed in py_water_supply_reporter.py
-    example url: https://www.cnrfc.noaa.gov/ensembleProductTabular.php?id=HLEC1&prodID=7&year=2013
-    Arguments:
-        cnrfc_id (str): forecast point (such as FOLC1)
-        water_year (str/int): water year for forecast
-    Returns:
-        (dict): data and info
-    """
-    url = get_ensemble_product_url(product_id=7, cnrfc_id=cnrfc_id, data_format='Tabular')
-    url += f'&year={water_year}'
+    current CNRFC forecast location codes for the selected forecast products, read from the location lists behind
+    the CNRFC home page map:
 
-    assert int(water_year) >= 2011, "Ensemble Forecast Product 7 not available before 2011"
-
-    # retrieve from public CNRFC webpage
-    result = BeautifulSoup(_get_cnrfc_restricted_content(url), 'html.parser').find('pre').text.replace('#', '')
-
-    # in-memory file buffer
-    with io.StringIO(result) as buf:
-
-        # parse fixed-width text-formatted table
-        df = pd.read_fwf(buf,
-                         header=[0, 1, 2, 3, 4],
-                         skiprows=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 16],
-                         na_values=['<i>Missing</i>', 'Missing'])
-
-    # clean columns and fix spelling in source
-    df.columns = utils.clean_fixed_width_headers(df.columns)
-    df.rename({x: x.replace('Foreacst', 'Forecast').replace('Foreacast', 'Forecast')
-               for x in df.columns}, axis=1, inplace=True)
-
-    # clean missing data rows
-    df.dropna(subset=['Date (mm/dd/YYYY)'], inplace=True)
-    df.drop(df.last_valid_index(), axis=0, inplace=True)
-
-    # parse dates
-    df.index = pd.to_datetime(df['Date (mm/dd/YYYY)'])
-    df.index.name = 'Date'
-
-    # parse summary from pre-table notes
-    notes = result.splitlines()[:10]
-    summary = {}
-    for line in notes[2:]:
-        if bool(line.strip()):
-            k, v = line.strip().split(': ')
-            summary.update({k: v.strip()})
-
-    return {'data': df, 'info': {'url': url,
-                                 'type': 'Seasonal Trend Tabular (Apr-Jul)',
-                                 'title': notes[0],
-                                 'summary': summary,
-                                 'units': 'TAF',
-                                 'downloaded': dt.datetime.now().strftime('%Y-%m-%d %H:%M')}}
-
-
-def get_water_year_trend_tabular(cnrfc_id, water_year):
-    """
-    CNRFC Ensemble Product 9, which includes WY Forecast 90% Exceedance, 75% Exceedance, 50% Exceedance, 25% Exceedance,
-    10% Exceedance, Raw WY To Date Observation, Raw WY To Date Average, Raw Daily Observation
-    #example url: https://www.cnrfc.noaa.gov/ensembleProductTabular.php?id=FOLC1&prodID=9&year=2022#
-    Arguments:
-        cnrfc_id (str): forecast point (such as FOLC1)
-        water_year (str/int): water year for forecast
-    Returns:
-        (dict): data and info
-    """
-
-    url = get_ensemble_product_url(product_id=9, cnrfc_id=cnrfc_id, data_format='Tabular')
-    url += f'&year={water_year}'
-
-    assert int(water_year) >= 2013, "Ensemble Forecast Product 9 not available before 2013"
-
-    # retrieve from public CNRFC webpage
-    result = BeautifulSoup(_get_cnrfc_restricted_content(url), 'html.parser').find('pre').text.replace('#', '')
-
-    # in-memory file buffer
-    with io.StringIO(result) as buf:
-
-        # parse fixed-width text-formatted table
-        df = pd.read_fwf(buf,
-                         header=[0, 1, 2, 3],
-                         skiprows=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 17],
-                         na_values=['<i>Missing</i>', 'Missing'])
-
-    # clean columns and fix spelling in source
-    df.columns = utils.clean_fixed_width_headers(df.columns)
-    df.rename({x: x.replace('Foreacst', 'Forecast').replace('Foreacast', 'Forecast')
-               for x in df.columns}, axis=1, inplace=True)
-
-    # clean missing data rows
-    df.dropna(subset=['Date (mm/dd/YYYY)'], inplace=True)
-    df.drop(df.last_valid_index(), axis=0, inplace=True)
-
-    # parse dates
-    df.index = pd.to_datetime(df['Date (mm/dd/YYYY)'])
-    df.index.name = 'Date'
-
-    # parse summary from pre-table notes
-    notes = result.splitlines()[:10]
-    summary = {}
-    for line in notes[2:]:
-        if bool(line.strip()):
-            k, v = line.strip().split(': ')
-            summary.update({k: v.strip()})
-
-    return {'data': df, 'info': {'url': url,
-                                 'type': 'Water Year Trend Tabular',
-                                 'title': notes[0],
-                                 'summary': summary,
-                                 'units': 'TAF',
-                                 'downloaded': dt.datetime.now().strftime('%Y-%m-%d %H:%M')}}
-
-
-def get_deterministic_forecast(cnrfc_id, truncate_historical=False, release=False):
-    """
-    Adapted from SAFCA portal project
-    ---
-    reads the url and returns a pandas dataframe from a file or the CNRFC url
-    cnrfc_id:  CNRFC station id (5 letter id) (e.g. FOLC1)
-    convert CSV data to DataFrame, separating historical from forecast inflow series
-
-    Note: as of March 2022, deterministic forecasts retrieved with the graphicalRVF or
-          graphicalRelease URLs return CSVs of 3 different formats with headers that
-          may also include stage information
+    https://www.cnrfc.noaa.gov/data/kml/riverFcst.xml - river forecast points (rvf)
+    https://www.cnrfc.noaa.gov/data/kml/rsvrInflow.xml - reservoir inflow forecast points (inflow)
+    https://www.cnrfc.noaa.gov/data/kml/rsvrRelease.xml - reservoir release forecast points (release)
+    https://www.cnrfc.noaa.gov/data/kml/ensPoints.xml - ensemble forecast points (ensemble)
 
     Arguments:
-        cnrfc_id (str): the forecast location ID
-        truncate_historical (bool): flag for whether to trim historical timeseries from record
-        release (bool): flag for whether to query deterministic release forecast
+        rvf (bool): include river forecast points, the "Forecast" and "Other" points served on graphicalRVF routes
+        inflow (bool): include reservoir inflow forecast points, served on graphicalRVF-inflows routes
+        release (bool): include reservoir release forecast points, served on graphicalRelease routes
+        ensemble (bool): include ensemble forecast points
     Returns:
-        (dict): dictionary result with dataframe containing forecast data and additional metadata
+        (list): sorted, unique location codes in any of the selected groups; empty if no group is selected
     """
-    # forecast type
-    forecast_type = 'Release' if release else 'RVF'
-    flow_prefix = 'Release ' if release else ''
+    groups = {'riverFcst': rvf, 'rsvrInflow': inflow, 'rsvrRelease': release, 'ensPoints': ensemble}
+    gages = set()
+    for name, selected in groups.items():
+        if selected:
+            response = utils.get_session_response(f'{URL_BASE}/data/kml/{name}.xml')
+            response.raise_for_status()
 
-    # default deterministic URL and index name
-    url = f'https://www.cnrfc.noaa.gov/graphical{forecast_type}_csv.php?id={cnrfc_id}'
-    date_column_header = 'Valid Date/Time (Pacific)'
-    specified_dtypes = {date_column_header: str,
-                        'Stage (Feet)': float,
-                        f'{flow_prefix}Flow (CFS)': float,
-                        'Trend': str,
-                        'Issuance Date/Time (Pacific)': str,
-                        'Threshold Exceedance Status': str,
-                        'Observed/Forecast': str}
+            # each location is an element named for its list, e.g. <rsvrRelease id="ORDC1" ... />
+            gages.update(element.get('id') for element in ElementTree.fromstring(response.content).iter(name))
+    return sorted(gages)
 
-    # use restricted site url for certain forecast locations
-    if cnrfc_id in RESTRICTED:
-        url = f'https://www.cnrfc.noaa.gov/restricted/graphical{forecast_type}_csv.php?id={cnrfc_id}'
-        date_column_header = 'Date/Time (Pacific Time)'
-        specified_dtypes = {date_column_header: str,
-                            f'{flow_prefix}Flow (CFS)': float,
-                            'Trend': str}
 
-    # get forecast file from csv url
+def get_forecast_csvdata(url):
+    """
+    get a CNRFC forecast CSV, or the CSV inside a zipped forecast file, as an in-memory file-like object
+
+    deprecated: use `_get_forecast_csv(url)`, which returns the same in-memory CSV; this method will be removed in a
+    future version
+
+    Arguments:
+        url (str): the URL address for the forecast CSV or zipped CSV file
+    Returns:
+        (io.BytesIO): the forecast data as in-memory CSV
+    """
+    warnings.warn('get_forecast_csvdata is deprecated; use _get_forecast_csv(url)', DeprecationWarning, stacklevel=2)
+    return _get_forecast_csv(url)
+
+
+def _read_deterministic_csv(cnrfc_id, spec):
+    """
+    request and read the deterministic forecast CSV for a location, and find its first forecast timestep
+
+    Arguments:
+        cnrfc_id (str): CNRFC station id (5 letter id) (e.g. FOLC1)
+        spec (dict): the forecast's routes and CSV layout, an entry in DETERMINISTIC_PRODUCTS
+    Returns:
+        (tuple): the CSV URL, the CSV as a dataframe indexed by its date column localized to spec['timezone'], the
+                 value columns (flow and/or stage) present, and the first forecast timestep (pandas.Timestamp,
+                 localized)
+    Raises:
+        ValueError: if CNRFC does not serve the forecast for the location ("Invalid ID"), returns no rows, changes
+                    the CSV layout, lists a time that can't be placed on a daylight saving night (see below), or no
+                    first forecast timestep is found
+
+    NOTE: the CSV lists Pacific clock times without PST/PDT. When clocks fall back, a repeated 1 AM hour is read as PDT
+    then PST; a single 1 AM row on that night, or a 2 AM row on the night clocks spring forward (an hour that doesn't
+    exist), raises a ValueError rather than guessing, since how CNRFC writes those nights hasn't been observed yet
+    """
+    url = f'{URL_BASE}/{spec["csv"]}?id={cnrfc_id}'
+    date_column_header = spec['date_column']
+
+    # get forecast file from csv url; CNRFC answers "Invalid ID" when it doesn't serve this forecast for the location
     csvdata = _get_forecast_csv(url)
+    _raise_if_invalid_id(cnrfc_id, url, csvdata.getvalue())
 
     # read historical and forecast series from CSV
+    specified_dtypes = {date_column_header: str, 'Trend': str,
+                        **{column: float for column in spec['value_columns']},
+                        **{column: str for column in spec['other_columns']}}
     df = pd.read_csv(csvdata,
                      header=0,
                      parse_dates=True,
                      float_precision='high',
                      dtype=specified_dtypes)
 
+    # confirm the CSV has the expected date and trend columns and at least one value column (flow and/or stage)
+    value_columns = [column for column in spec['value_columns'] if column in df.columns]
+    missing = [x for x in (date_column_header, 'Trend') if x not in df.columns]
+    if missing or not value_columns:
+        expected = [date_column_header, 'Trend', ' and/or '.join(spec['value_columns'])]
+        raise ValueError(f'unexpected CSV layout from {url}: expected {expected}; columns are {list(df.columns)}')
+
+    # CNRFC sends column headers without rows for some codes it lists without this forecast (e.g. FOLC1 on
+    # graphicalRVF_csv.php)
+    if df.empty:
+        raise ValueError(f'CNRFC returned no forecast data for {cnrfc_id} from {url} (column headers only)')
+
     df.set_index(date_column_header, inplace=True)
     df.index = pd.to_datetime(df.index, format='%m/%d/%Y %I %p')
 
-    # add timezone info
+    # localize the Pacific clock times; a repeated 1 AM when clocks fall back is inferred as PDT then PST, and any
+    # time that can't be placed (single 1 AM that night, or 2 AM when clocks spring forward) raises
+    try:
+        df.index = df.index.tz_localize(spec['timezone'], ambiguous='infer', nonexistent='raise')
+    except Exception as err:
+        raise ValueError(f'unable to localize the times in {url} to {spec["timezone"]} on a daylight saving night '
+                         f'({err}); CNRFC lists clock times without PST/PDT') from err
+
+    # index name 'PDT/PST' (callers select by it); the timezone is on the index
     df.index.name = 'PDT/PST'
 
-    # Trend value is null for first historical and first forecast entry; select forecast entry
-    first_ordinate = df.where(df['Trend'].isnull()).dropna(subset=[f'{flow_prefix}Flow (CFS)']).last_valid_index()
+    # first forecast timestep: the first 'Forecast' row where the CSV marks observed/forecast rows (river forecasts,
+    # including stage-only locations whose Trend is always blank); otherwise Trend is null for the first historical
+    # and first forecast entry, so select the forecast entry
+    forecast_column = spec['forecast_column']
+    if forecast_column in df.columns:
+        first_ordinate = df.index[df[forecast_column].astype(str).str.strip().str.lower() == 'forecast'].min()
+        first_ordinate = None if pd.isnull(first_ordinate) else first_ordinate
+    else:
+        first_ordinate = df.where(df['Trend'].isnull()).dropna(how='all', subset=value_columns).last_valid_index()
+    if first_ordinate is None:
+        raise ValueError(f'unable to find the first forecast timestep in {url}')
 
-    # deterministic forecast inflow series
-    df['forecast'] = df.loc[(df.index >= first_ordinate), f'{flow_prefix}Flow (CFS)']
+    return url, df, value_columns, first_ordinate
+
+
+def _get_deterministic_forecast(cnrfc_id, spec, truncate_historical=False):
+    """
+    reads the deterministic forecast CSV for a location and converts it to a DataFrame, separating historical from
+    forecast series for each value column (flow and/or stage) the CSV provides
+
+    Arguments:
+        cnrfc_id (str): CNRFC station id (5 letter id) (e.g. FOLC1)
+        spec (dict): the forecast's routes and CSV layout, an entry in DETERMINISTIC_PRODUCTS
+        truncate_historical (bool): flag for whether to trim historical timeseries from record
+    Returns:
+        (dict): dictionary result with dataframe containing forecast data and additional metadata; the dataframe
+                keeps the CSV columns and adds 'forecast' and 'historical' (flow) and 'forecast_stage' and
+                'historical_stage' (stage) for each value column present; info has the matching 'units' (flow)
+                and 'units_stage' (stage) keys; the index is localized to America/Los_Angeles (named 'PDT/PST'),
+                and the info times ('first_ordinate', 'issue_time', 'next_issue', 'downloaded') are datetimes
+                localized to America/Los_Angeles
+    Raises:
+        ValueError: if CNRFC does not serve the forecast for the location ("Invalid ID"), returns no rows, changes
+                    the CSV layout, or lists a time that can't be placed on a daylight saving night
+    """
+    url, df, value_columns, first_ordinate = _read_deterministic_csv(cnrfc_id, spec)
 
     # optional limit for start of historical data (2 days before start of forecast)
     if truncate_historical:
@@ -208,658 +181,364 @@ def get_deterministic_forecast(cnrfc_id, truncate_historical=False, release=Fals
     else:
         mask = True
 
-    # historical inflow series
-    df['historical'] = df.loc[(df['forecast'].isnull()) & mask][f'{flow_prefix}Flow (CFS)']
+    # deterministic forecast and historical series for each value column; flow is unsuffixed, stage is '_stage'
+    for column in value_columns:
+        suffix = spec['value_columns'][column]['suffix']
+        df[f'forecast{suffix}'] = df.loc[(df.index >= first_ordinate), column]
+        df[f'historical{suffix}'] = df.loc[(df[f'forecast{suffix}'].isnull()) & mask][column]
 
     # additional issuance, plot-type information
-    time_issued, next_issue_time, title, plot_type = get_forecast_meta_deterministic(cnrfc_id)
+    time_issued, next_issue_time, title, plot_type = _get_deterministic_forecast_meta(cnrfc_id, spec)
 
     return {'data': df, 'info': {'url': url,
-                                 'type': f'Deterministic {flow_prefix}Forecast',
+                                 'type': spec['type'],
                                  'title': title,
                                  'plot_type': plot_type,
-                                 'first_ordinate': first_ordinate.strftime('%Y-%m-%d %H:%M'),
-                                 'issue_time': time_issued.strftime('%Y-%m-%d %H:%M'),
-                                 'next_issue': next_issue_time.strftime('%Y-%m-%d %H:%M'),
-                                 'units': 'cfs',
-                                 'downloaded': dt.datetime.now().strftime('%Y-%m-%d %H:%M')}}
+                                 'first_ordinate': first_ordinate.to_pydatetime(),
+                                 'issue_time': time_issued,
+                                 'next_issue': next_issue_time,
+                                 **{f'units{spec["value_columns"][column]["suffix"]}':
+                                    spec['value_columns'][column]['units'] for column in value_columns},
+                                 'downloaded': _downloaded_time()}}
 
 
-def get_deterministic_forecast_watershed(watershed, date_string, acre_feet=False, pdt_convert=False, as_pdt=False, cnrfc_id=None):
+def _get_deterministic_forecast_meta(cnrfc_id, spec, first_ordinate=False):
     """
-    download the deterministic forecasts for an entire watershed, as linked on
-    https://www.cnrfc.noaa.gov/deterministicHourlyProductCSV.php
+    Get title, plot type, and issuance times from a deterministic forecast's product page (graphicalRVF.php,
+    reservoir.php, or reservoirRelease.php)
 
-    Arguments:
-        watershed (str): the string identifier for the watershed
-        date_string (str): date as a string in format YYYYMMDDHH
-        acre_feet (bool): flag to convert flow forecasts to volumes in acre-feet
-        pdt_convert (bool): flag to convert to Pacific timezone
-        as_pdt (bool): localize the data in Pacific timezone
-        cnrfc_id (str): optional single forecast location for filtering
-    Returns:
-        (dict): resulting dictionary with data key mapping to dataframe and info containing query metadata
-    """
-    units = 'kcfs'
-
-    # store original date_string
-    _date_string = date_string
-
-    # forecast datestamp prefix
-    date_string = _default_date_string(date_string)
-
-    # data source
-    url = f'https://www.cnrfc.noaa.gov/csv/{date_string}_{watershed}_csv_export.zip'
-
-    # extract CSV from zip object
-    if utils.get_web_status(url):
-        try:
-            csvdata = _get_forecast_csv(url)
-        except zipfile.BadZipFile:
-            print(f'ERROR: forecast for {date_string} has not yet been issued.')
-            raise zipfile.BadZipFile
-
-    # raise error if user supplied an actual date string but that forecast doesn't exist
-    elif _date_string is not None:
-        print(f'ERROR: forecast for {date_string} has not yet been issued.')
-        raise zipfile.BadZipFile
-
-    # try previous forecast until a valid file is found
-    else:
-        stamp = dt.datetime.strptime(date_string, '%Y%m%d%H')
-        while not utils.get_web_status(url):
-            stamp -= dt.timedelta(hours=6)
-            url = f'https://www.cnrfc.noaa.gov/csv/{stamp:%Y%m%d%H}_{watershed}_csv_export.zip'
-        date_string = stamp.strftime('%Y%m%d%H')
-        csvdata = _get_forecast_csv(url)
-
-    # parse forecast data from CSV
-    df = pd.read_csv(csvdata,
-                     header=0,
-                     skiprows=[1,],
-                     parse_dates=True,
-                     index_col=0,
-                     float_precision='high')
-
-    # filter watershed for single forecast point ensemble, if provided
-    if cnrfc_id is not None:
-        df = df.filter(regex=rf'^{cnrfc_id}((\.\d+)?)$')
-
-    # convert kcfs to cfs; optional timezone conversions and optional conversion to acre-feet
-    df, units = _apply_conversions(df, 'hourly', acre_feet, pdt_convert, as_pdt)
-
-    # clean up
-    csvdata.close()
-
-    # forecast issue time
-    time_issued = get_watershed_forecast_issue_time('hourly', watershed, date_string, deterministic=True)
-
-    return {'data': df, 'info': {'url': url,
-                                 'type': 'Deterministic Forecast',
-                                 'issue_time': time_issued.strftime('%Y-%m-%d %H:%M') if time_issued is not None else time_issued,
-                                 'watershed': watershed,
-                                 'units': units,
-                                 'downloaded': dt.datetime.now().strftime('%Y-%m-%d %H:%M')}}
-
-
-def get_forecast_meta_deterministic(cnrfc_id, first_ordinate=False, release=False):
-    """
-    Get issuance time from the deterministic inflow forecast page
-    
     Arguments:
         cnrfc_id (str): the 5-character CNRFC forecast location code
-        first_ordinate (bool): flag for whether to extract first forecast timestep
-        release (bool): flag for whether to query deterministic release forecast
+        spec (dict): the forecast's routes and CSV layout, an entry in DETERMINISTIC_PRODUCTS
+        first_ordinate (bool): flag for whether to also return the first forecast timestep, taken from the
+                               deterministic forecast CSV
     Returns:
-        (tuple): tuple of forecast issuance time, next issuance time (as datetimes) and plot_type (None)
+        (tuple): forecast issuance time and next issuance time, title, plot type, and the first forecast timestep if
+                 first_ordinate is True; times are datetimes localized to America/Los_Angeles
+    Raises:
+        ValueError: if CNRFC does not serve the forecast for the location ("Invalid ID"), or an issuance time's
+                    PST/PDT label does not match America/Los_Angeles
     """
     # defaults
     issue_time, next_issue_time, plot_type = None, None, None
 
-    # request page with CNRFC credentials and parse HTML content
-    pre_graphical = 'restricted/' if cnrfc_id in RESTRICTED else ''
-    post_graphical = 'Release' if release else 'RVF'
-    url = f'https://www.cnrfc.noaa.gov/{pre_graphical}graphical{post_graphical}_tabular.php?id={cnrfc_id}'
-    soup = BeautifulSoup(_get_cnrfc_restricted_content(url), 'html.parser')
-    title = soup.find_all('font', {'class': 'head'})[0].text
+    # request product page and parse HTML content for forecast metadata
+    url = f'{URL_BASE}/{spec["page"]}?id={cnrfc_id}'
+    content = _get_cnrfc_content(url)
+    _raise_if_invalid_id(cnrfc_id, url, content)
+    soup = BeautifulSoup(content, 'html.parser')
+    title = _find_required_tag(soup, url, 'forecast title', 'font', {'class': 'head'}).text
 
     for td in soup.find_all('td', {'class': 'smallhead'}):
         if 'Issuance Time' in td.text:
-            issue_time = parser.parse(td.next_sibling.text)
+            issue_time = _parse_pacific_time(td.next_sibling.text)
         if 'Next Issuance' in td.text:
-            next_issue_time = parser.parse(td.next_sibling.text)
+            next_issue_time = _parse_pacific_time(td.next_sibling.text)
         if 'Plot Type' in td.text:
             plot_type = td.text.split(':')[1].strip()
 
+    # first forecast timestep from the deterministic forecast CSV (flow or stage), localized to the CSV's zone; read
+    # the CSV directly, since _get_deterministic_forecast would request this product page again
     if first_ordinate:
-        data = soup.find('pre').text.split('\n')
-        forecast_start = parser.parse(data[data.index('# FORECAST')+4].strip()[:25])
+        forecast_start = _read_deterministic_csv(cnrfc_id, spec)[-1].to_pydatetime()
         return issue_time, next_issue_time, title, plot_type, forecast_start
-    
+
     return issue_time, next_issue_time, title, plot_type
+
+
+def get_river_forecast(cnrfc_id, truncate_historical=False):
+    """
+    deterministic river forecast (graphicalRVF_csv.php) for a river forecast point, with flow and/or stage
+
+    Arguments:
+        cnrfc_id (str): the 5-character CNRFC forecast location code (e.g. BDBC1)
+        truncate_historical (bool): flag for whether to trim historical timeseries from record
+    Returns:
+        (dict): dictionary with data (dataframe) entry and info metadata dict; flow series are 'forecast' and
+            'historical' and stage series are 'forecast_stage' and 'historical_stage', for the value columns the
+            location provides, with matching 'units' and 'units_stage' info keys; the index is localized to
+            America/Los_Angeles (named 'PDT/PST'), and the info times ('first_ordinate', 'issue_time', 'next_issue',
+            'downloaded') are datetimes localized to America/Los_Angeles
+    Raises:
+        ValueError: if CNRFC does not serve a river forecast for the location, returns no rows
+    """
+    return _get_deterministic_forecast(cnrfc_id, DETERMINISTIC_PRODUCTS['rvf'], truncate_historical)
+
+
+def get_inflow_forecast(cnrfc_id, truncate_historical=False):
+    """
+    deterministic reservoir inflow forecast (graphicalRVF-inflows_csv.php) for a reservoir inflow forecast point
+
+    Arguments:
+        cnrfc_id (str): the 5-character CNRFC forecast location code (e.g. ORDC1)
+        truncate_historical (bool): flag for whether to trim historical timeseries from record
+    Returns:
+        (dict): dictionary with data (dataframe) entry and info metadata dict; flow series are 'forecast' and
+            'historical'; the index is localized to America/Los_Angeles (named 'PDT/PST'), and the info times
+            ('first_ordinate', 'issue_time', 'next_issue', 'downloaded') are datetimes localized to
+            America/Los_Angeles
+    Raises:
+        ValueError: if CNRFC does not serve an inflow forecast for the location, returns no rows
+    """
+    return _get_deterministic_forecast(cnrfc_id, DETERMINISTIC_PRODUCTS['inflow'], truncate_historical)
+
+
+def get_release_forecast(cnrfc_id, truncate_historical=False):
+    """
+    deterministic reservoir release forecast (graphicalRelease_csv.php) for a reservoir release forecast point
+
+    Arguments:
+        cnrfc_id (str): the 5-character CNRFC forecast location code (e.g. ORDC1)
+        truncate_historical (bool): flag for whether to trim historical timeseries from record
+    Returns:
+        (dict): dictionary with data (dataframe) entry and info metadata dict; release flow series are 'forecast' and
+            'historical'; the index is localized to America/Los_Angeles (named 'PDT/PST'), and the info times
+            ('first_ordinate', 'issue_time', 'next_issue', 'downloaded') are datetimes localized to
+            America/Los_Angeles
+    Raises:
+        ValueError: if CNRFC does not serve a release forecast for the location, returns no rows
+    """
+    return _get_deterministic_forecast(cnrfc_id, DETERMINISTIC_PRODUCTS['release'], truncate_historical)
+
+
+def get_river_forecast_meta(cnrfc_id, first_ordinate=False):
+    """
+    title, plot type, and issuance times from the river forecast product page (graphicalRVF.php)
+
+    Arguments:
+        cnrfc_id (str): the 5-character CNRFC forecast location code
+        first_ordinate (bool): flag for whether to also return the first forecast timestep, taken from the forecast CSV
+    Returns:
+        (tuple): issuance time, next issuance time, title, plot type, and the first forecast timestep if requested
+    Raises:
+        ValueError: if CNRFC does not serve a river forecast for the location ("Invalid ID")
+    """
+    return _get_deterministic_forecast_meta(cnrfc_id, DETERMINISTIC_PRODUCTS['rvf'], first_ordinate)
+
+
+def get_inflow_forecast_meta(cnrfc_id, first_ordinate=False):
+    """
+    title, plot type, and issuance times from the reservoir inflow forecast product page (reservoir.php)
+
+    Arguments:
+        cnrfc_id (str): the 5-character CNRFC forecast location code
+        first_ordinate (bool): flag for whether to also return the first forecast timestep, taken from the forecast CSV
+    Returns:
+        (tuple): issuance time, next issuance time, title, plot type, and the first forecast timestep if requested
+    Raises:
+        ValueError: if CNRFC does not serve an inflow forecast for the location ("Invalid ID")
+    """
+    return _get_deterministic_forecast_meta(cnrfc_id, DETERMINISTIC_PRODUCTS['inflow'], first_ordinate)
+
+
+def get_release_forecast_meta(cnrfc_id, first_ordinate=False):
+    """
+    title, plot type, and issuance times from the reservoir release forecast product page (reservoirRelease.php)
+
+    Arguments:
+        cnrfc_id (str): the 5-character CNRFC forecast location code
+        first_ordinate (bool): flag for whether to also return the first forecast timestep, taken from the forecast CSV
+    Returns:
+        (tuple): issuance time, next issuance time, title, plot type, and the first forecast timestep if requested
+    Raises:
+        ValueError: if CNRFC does not serve a release forecast for the location ("Invalid ID")
+    """
+    return _get_deterministic_forecast_meta(cnrfc_id, DETERMINISTIC_PRODUCTS['release'], first_ordinate)
+
+
+def _deprecated_product(cnrfc_id, release, product):
+    """
+    the deterministic product a deprecated get_deterministic_forecast or get_forecast_meta_deterministic call refers to
+
+    With no product, follows the routing of the release= flag from collect 0.0.4: release=True is the reservoir
+    release forecast; release=False is the reservoir inflow forecast for a reservoir inflow point (previously served
+    by the restricted graphicalRVF route) and the river forecast otherwise
+
+    Arguments:
+        cnrfc_id (str): the 5-character CNRFC forecast location code
+        release (bool): the 0.0.4 flag for the deterministic release forecast
+        product (str or None): one of 'rvf', 'inflow', or 'release', or None to use release
+    Returns:
+        (str): one of 'rvf', 'inflow', or 'release'
+    Raises:
+        ValueError: if release=True is combined with a product other than 'release'
+    """
+    if product is not None:
+        if release and product != 'release':
+            raise ValueError(f'release=True conflicts with product={product!r}; pass only product')
+        return product
+    if release:
+        return 'release'
+    return 'inflow' if cnrfc_id in RESERVOIR_INFLOW and cnrfc_id not in RIVER_FORECAST else 'rvf'
+
+
+def get_deterministic_forecast(cnrfc_id, truncate_historical=False, release=False, product=None):
+    """
+    deterministic forecast for a location and product
+
+    deprecated: use `get_river_forecast`, `get_inflow_forecast`, or `get_release_forecast`; this method will be
+    removed in a future version
+
+    Arguments:
+        cnrfc_id (str): the 5-character CNRFC forecast location code
+        truncate_historical (bool): flag for whether to trim historical timeseries from record
+        release (bool): flag for the reservoir release forecast, as in collect 0.0.4; with release=False and no
+            product, a reservoir inflow point returns its inflow forecast and any other location its river forecast
+        product (str or None): one of 'rvf' (river forecast), 'inflow' (reservoir inflow forecast), or 'release'
+            (reservoir release forecast); overrides release
+    Returns:
+        (dict): the result of the matching get_*_forecast method (current result format: zone-aware index and info
+            times)
+    Raises:
+        ValueError: for an unknown product, release=True with another product, or as raised by the matching
+            get_*_forecast method
+    """
+    warnings.warn('get_deterministic_forecast is deprecated; use get_river_forecast, get_inflow_forecast, or '
+                  'get_release_forecast', DeprecationWarning, stacklevel=2)
+    methods = {'rvf': get_river_forecast, 'inflow': get_inflow_forecast, 'release': get_release_forecast}
+    product = _deprecated_product(cnrfc_id, release, product)
+    if product not in methods:
+        raise ValueError(f'unknown deterministic forecast product {product!r}; choose one of {list(methods)}')
+    return methods[product](cnrfc_id, truncate_historical=truncate_historical)
+
+
+def get_forecast_meta_deterministic(cnrfc_id, first_ordinate=False, release=False, product=None):
+    """
+    title, plot type, and issuance times from a deterministic forecast product page
+
+    deprecated: use `get_river_forecast_meta`, `get_inflow_forecast_meta`, or `get_release_forecast_meta`; this method
+    will be removed in a future version
+
+    Arguments:
+        cnrfc_id (str): the 5-character CNRFC forecast location code
+        first_ordinate (bool): flag for whether to also return the first forecast timestep, taken from the forecast CSV
+        release (bool): flag for the reservoir release forecast, as in collect 0.0.4; with release=False and no
+            product, a reservoir inflow point returns its inflow forecast and any other location its river forecast
+        product (str or None): one of 'rvf' (river forecast), 'inflow' (reservoir inflow forecast), or 'release'
+            (reservoir release forecast); overrides release
+    Returns:
+        (tuple): the result of the matching get_*_forecast_meta method
+    Raises:
+        ValueError: for an unknown product, release=True with another product, or as raised by the matching
+            get_*_forecast_meta method
+    """
+    warnings.warn('get_forecast_meta_deterministic is deprecated; use get_river_forecast_meta, '
+                  'get_inflow_forecast_meta, or get_release_forecast_meta', DeprecationWarning, stacklevel=2)
+    methods = {'rvf': get_river_forecast_meta, 'inflow': get_inflow_forecast_meta, 'release': get_release_forecast_meta}
+    product = _deprecated_product(cnrfc_id, release, product)
+    if product not in methods:
+        raise ValueError(f'unknown deterministic forecast product {product!r}; choose one of {list(methods)}')
+    return methods[product](cnrfc_id, first_ordinate=first_ordinate)
 
 
 def get_ensemble_forecast(cnrfc_id, duration, acre_feet=False, pdt_convert=False, as_pdt=False):
     """
-    ported from SAFCA Portal project
+    retrieves hourly ensemble traces (short-range ensemble product 3) available at this URL pattern
+    https://www.cnrfc.noaa.gov/ensembleProduct.php?id=XXXC1&prodID=3
 
-    The hourly ensemble traces (product 4) are available at this URL pattern for certain forecast points
-    https://www.cnrfc.noaa.gov/ensembleProduct.php?id=XXXC1&prodID=4
-
-    The csv is directly available at 
-    https://www.cnrfc.noaa.gov/csv/XXXC1_hefs_csv_XXXXX.csv
+    The csv for the latest forecast issuance is directly available at
+    https://www.cnrfc.noaa.gov/csv/XXXC1_hefs_csv_XXXXX.csv. For reservoir elevation (PELE) ensembles, use
+    get_elevation_ensemble_forecast
 
     Arguments:
         cnrfc_id (str): the 5-character CNRFC forecast location code
         duration (str): forecast data timestep (hourly or daily)
         acre_feet (bool): flag to convert flows to volumes
-        pdf_convert (bool): flag to convert from UTC/GMT to Pacific timezone
-        as_pdt (bool): flag to parse datetimes assuming Pacific timezone (no conversion from UTC)
+        pdt_convert (bool): flag to convert from UTC/GMT to Pacific timezone
+        as_pdt (bool): retired; raises ValueError if True (it labeled the GMT times as Pacific without converting
+           them). Use pdt_convert=True
     Returns:
-        (dict): dictionary with data (dataframe) entry and info metadata dict
+        (dict): dictionary with data (dataframe) entry and info metadata dict; columns are (location, parameter,
+            member) with members numbered from 1; the index is localized to UTC (named 'GMT'), or
+            America/Los_Angeles with pdt_convert; 'first_ordinate' is a datetime in the index's zone, and
+            'issue_time' (or None) and 'downloaded' are datetimes localized to America/Los_Angeles
+    Raises:
+        ValueError: if CNRFC has no such ensemble file for the location (for a location with only reservoir elevation
+            ensembles, such as THLC1, the message points to get_elevation_ensemble_forecast)
     """
-
-    # default ensemble forecast units    
-    units = 'kcfs'
-
-    # validate duration
-    duration = _validate_duration(duration)
-    
-    # get issue time of most recent hourly inflow forecast (no support for daily yet)
-    date_string = _default_date_string(None)
-    time_issued = get_watershed_forecast_issue_time(duration, get_watershed(cnrfc_id), date_string)
-
-    # forecast data url
-    url = f'https://www.cnrfc.noaa.gov/csv/{cnrfc_id}_hefs_csv_{duration}.csv'
-   
-    # read forecast ensemble series from CSV
-    csvdata = _get_forecast_csv(url)
-    df = pd.read_csv(csvdata, 
-                     header=0, 
-                     skiprows=[1], 
-                     parse_dates=True, 
-                     index_col=0, 
-                     float_precision='high', 
-                     dtype={cnrfc_id: float})
-
-    # rename columns for ensemble member IDs starting at 1
-    df.columns = [str(x) for x in range(1, 1 + len(df.columns))]
-    
-    # convert kcfs to cfs; optional timezone conversions and optional conversion to acre-feet
-    df, units = _apply_conversions(df, duration, acre_feet, pdt_convert, as_pdt)
-
-    return {'data': df, 'info': {'url': url, 
-                                 'watershed': get_watershed(cnrfc_id), 
-                                 'type': f'{duration.title()} Ensemble Forecast',
-                                 'issue_time': time_issued.strftime('%Y-%m-%d %H:%M') if time_issued is not None else time_issued,
-                                 'first_ordinate': get_ensemble_first_forecast_ordinate(df=df).strftime('%Y-%m-%d %H:%M'),
-                                 'units': units, 
-                                 'duration': duration,
-                                 'downloaded': dt.datetime.now().strftime('%Y-%m-%d %H:%M')}}
+    _raise_if_as_pdt(as_pdt)
+    return _get_ensemble_forecast(cnrfc_id, _validate_duration(duration), acre_feet, pdt_convert, elevation=False)
 
 
-def get_ensemble_forecast_watershed(watershed, duration, date_string, acre_feet=False, pdt_convert=False, as_pdt=False, cnrfc_id=None):
+def get_elevation_ensemble_forecast(cnrfc_id, pdt_convert=False):
     """
-    from: get_watershed_ensemble_issue_time
-          get_watershed_ensemble_daily
+    retrieves the hourly reservoir water-surface elevation (PELE) ensemble traces, in feet, for a reservoir location
+    (e.g. THLC1, CLKC1; see collect.cnrfc.gages.RESERVOIR_LEVEL_GAGES) from
+    https://www.cnrfc.noaa.gov/csv/XXXC1_hefs_csv_hourly_pele.csv
 
-    download seasonal outlook for the watershed as zipped file, unzip...
+    CNRFC publishes elevation ensembles at an hourly timestep only. Some locations (e.g. CLKC1) also have flow
+    ensembles, available from get_ensemble_forecast; others (e.g. THLC1) have elevation ensembles only
 
     Arguments:
-        watershed (str): the forecast group identifier
-        duration (str): forecast data timestep (hourly or daily)
-        date_string (str): the forecast issuance date as a YYYYMMDDHH formatted string
-        acre_feet (bool): flag to convert flows to volumes
-        pdf_convert (bool): flag to convert from UTC/GMT to Pacific timezone
-        as_pdt (bool): flag to parse datetimes assuming Pacific timezone (no conversion from UTC)
         cnrfc_id (str): the 5-character CNRFC forecast location code
+        pdt_convert (bool): flag to convert from UTC/GMT to Pacific timezone
     Returns:
-        (dict): dictionary with data (dataframe) entry and info metadata dict
+        (dict): dictionary with data (dataframe) entry and info metadata dict; columns are (location, 'PELE', member)
+            with members numbered from 1; the index is localized to UTC (named 'GMT'), or America/Los_Angeles with
+            pdt_convert; info has 'units_stage' ('feet'), 'first_ordinate' is a datetime in the index's zone, and
+            'issue_time' (or None) and 'downloaded' are datetimes localized to America/Los_Angeles
+    Raises:
+        ValueError: if CNRFC has no elevation ensemble file for the location
     """
-    units = 'kcfs'
+    return _get_ensemble_forecast(cnrfc_id, 'hourly', False, pdt_convert, elevation=True)
 
-    duration = _validate_duration(duration)
 
-    # store original date_string
-    _date_string = date_string
+def _get_ensemble_forecast(cnrfc_id, duration, acre_feet, pdt_convert, elevation):
+    """
+    read the latest ensemble forecast CSV for a location: flow ({id}_hefs_csv_{duration}.csv) or, with elevation,
+    the hourly reservoir elevation file ({id}_hefs_csv_hourly_pele.csv)
 
-    # forecast datestamp prefix
-    date_string = _default_date_string(date_string)
+    Arguments:
+        cnrfc_id (str): the 5-character CNRFC forecast location code
+        duration (str): validated forecast data timestep ('hourly' or 'daily'); 'hourly' for elevation
+        acre_feet (bool): flag to convert flows to volumes
+        pdt_convert (bool): flag to convert from UTC/GMT to Pacific timezone
+        elevation (bool): read the reservoir elevation (PELE) ensemble instead of flow
+    Returns:
+        (dict): data and info, as described in get_ensemble_forecast and get_elevation_ensemble_forecast
+    Raises:
+        ValueError: if CNRFC has no such ensemble file for the location
+    """
+    # forecast data url; elevation ensembles are a separate '_pele' file
+    url = f'{URL_BASE}/csv/{cnrfc_id}_hefs_csv_{duration}{"_pele" if elevation else ""}.csv'
 
-    # data source
-    url = f'https://www.cnrfc.noaa.gov/csv/{date_string}_{watershed}_hefs_csv_{duration}.zip'
+    # read forecast ensemble series from CSV, with (location, parameter, member) columns
+    try:
+        df = _read_forecast_csv(_get_forecast_csv(url), url, ensemble=True)
+    except ValueError as err:
+        if not elevation and cnrfc_id in RESERVOIR_LEVEL_GAGES:
+            raise ValueError(f'{err}; {cnrfc_id} has reservoir elevation ensembles, use '
+                             'get_elevation_ensemble_forecast') from err
+        raise
 
-    # extract CSV from zip object
-    if utils.get_web_status(url):
-        try:
-            csvdata = _get_forecast_csv(url)
-        except zipfile.BadZipFile:
-            print(f'ERROR: forecast for {date_string} has not yet been issued.')
-            raise zipfile.BadZipFile
+    # convert flows from kcfs (elevation stays in feet); optional timezone conversion and conversion to acre-feet
+    df, units, units_stage = _apply_conversions(df, duration, acre_feet, pdt_convert)
 
-    # raise error if user supplied an actual date string but that forecast doesn't exist
-    elif _date_string is not None:
-        print(f'ERROR: forecast for {date_string} has not yet been issued.')
-        raise zipfile.BadZipFile
+    # issuance time CNRFC reports for the latest ensemble: the short-range peaks (product 3) or the monthly
+    # probability product (product 6, the first long-range product)
+    time_issued = get_ensemble_product_issue_time(cnrfc_id, {'hourly': 3, 'daily': 6}[duration])
 
-    # try previous forecast until a valid file is found
-    else:
-        stamp = dt.datetime.strptime(date_string, '%Y%m%d%H')
-        while not utils.get_web_status(url):
-            stamp -= dt.timedelta(hours=6)
-            url = f'https://www.cnrfc.noaa.gov/csv/{stamp:%Y%m%d%H}_{watershed}_hefs_csv_{duration}.zip'
-        date_string = stamp.strftime('%Y%m%d%H')
-        csvdata = _get_forecast_csv(url)
-
-    # parse forecast data from CSV
-    df = pd.read_csv(csvdata,
-                     header=0,
-                     skiprows=[1,],
-                     parse_dates=True,
-                     index_col=0,
-                     float_precision='high')
-
-    # filter watershed for single forecast point ensemble, if provided
-    if cnrfc_id is not None:
-        df = df.filter(regex=rf'^{cnrfc_id}((\.\d+)?)$')
-
-    # convert kcfs to cfs; optional timezone conversions and optional conversion to acre-feet
-    df, units = _apply_conversions(df, duration, acre_feet, pdt_convert, as_pdt)
-
-    # get date/time stamp from ensemble download page
-    time_issued = get_watershed_forecast_issue_time(duration, watershed, date_string)
-
-    return {'data': df, 'info': {'url': url, 
-                                 'watershed': watershed, 
-                                 'issue_time': time_issued.strftime('%Y-%m-%d %H:%M') if time_issued is not None else time_issued,
-                                 'first_ordinate': get_ensemble_first_forecast_ordinate(df=df).strftime('%Y-%m-%d %H:%M'),
-                                 'units': units,
+    return {'data': df, 'info': {'url': url,
+                                 'watershed': get_watershed(cnrfc_id),
+                                 'type': f'{duration.title()} {"Elevation " if elevation else ""}Ensemble Forecast',
+                                 'issue_time': time_issued,
+                                 'first_ordinate': df.index[0].to_pydatetime(),
+                                 **({'units': units} if units else {}),
+                                 **({'units_stage': units_stage} if units_stage else {}),
                                  'duration': duration,
-                                 'downloaded': dt.datetime.now().strftime('%Y-%m-%d %H:%M')}}
-
-
-def download_watershed_file(watershed, date_string, forecast_type, duration=None, path=None, return_content=False):
-    """
-    download short range ensemble, deterministic forecast, and seasonal outlook for the watershed as zipped file, unzip,
-    save as csv to path
-
-    Arguments:
-        watershed (str): the forecast group identifier
-        date_string (str): the forecast issuance date as a YYYYMMDDHH formatted string
-        forecast_type (str): one of deterministic or ensemble
-        duration (str): forecast data timestep (hourly or daily)
-        path (str): file name including file path
-        return_content (bool): flag to include the retrieved content as io.BytesIO
-    Returns:
-        (path or tuple): file name including file path or a tuple of file content and the file name
-    """
-    csvdata = None
-
-    # store original date_string
-    _date_string = date_string
-
-    # forecast datestamp prefix
-    date_string = _default_date_string(date_string)
-
-    # define URL
-    url_end = ''
-
-    if forecast_type == 'deterministic':
-        url_end = f'{date_string}_{watershed}_csv_export.zip'
-    elif forecast_type == 'ensemble':
-        duration = _validate_duration(duration)
-        url_end = f'{date_string}_{watershed}_hefs_csv_{duration}.zip'
-
-    # the CNRFC resource path to zipped watershed file
-    url = f'https://www.cnrfc.noaa.gov/csv/{url_end}'
-
-    # extract CSV from zip object
-    if utils.get_web_status(url):
-        try:
-            csvdata = _get_forecast_csv(url)
-        except zipfile.BadZipFile:
-            print(f'ERROR: forecast for {date_string} has not yet been issued.')
-            raise zipfile.BadZipFile
-
-    # raise error if user supplied an actual date string but that forecast doesn't exist
-    elif _date_string is not None:
-        print(f'ERROR: forecast for {date_string} has not yet been issued.')
-        raise zipfile.BadZipFile
-
-    # raise error if no CSV data has been retrieved
-    elif csvdata is None:
-        raise UserWarning(f'ERROR: {watershed} {forecast_type} forecast was not retrieved for {date_string}.')
-
-    # set path for case where path set to None
-    if path is None:
-        path = url.split('/')[-1].replace('.zip', '.csv')
-
-    # return the in-memory file-like object containing the unzipped csv data and the filename specified in the URL
-    if return_content:
-        content = io.BytesIO(csvdata.read())
-        content.seek(0)
-        return content, path
-
-    # write csv data to specified path
-    path = path.replace('/', os.sep)
-    directory = os.path.dirname(path)
-    if directory != '':
-        if not os.path.exists(directory):
-            os.makedirs(directory)
-    with open(path, 'wb') as f:
-        f.write(csvdata.read())
-
-    return path
-
-
-def parse_forecast_archive_table(url):
-    """
-    get the table of Forecast Group, Filename, Date/Time Last Modified and Size for deterministic and ensemble short
-    and long-range forecasts for watershed groups
-
-    Arguments:
-        url (str): identifies the product page for watershed forecast products
-    Returns:
-        df (pandas.DataFrame): dataframe containing HTML table summarizing last forecast issuances for product page
-    """
-    with io.StringIO(utils.get_session_response(url).text) as text:
-        df = pd.read_html(text, flavor='html5lib')[0]
-
-    # extract the header row and assign as column names
-    df.columns = df.iloc[1,:]
-
-    # drop the invalid headers and filter to relevant columns
-    df = df.drop([0, 1], axis=0).reindex()[['Forecast Group', 'Filename', 'Date/Time Last Modified', 'Size']]
-
-    # limit frame to valid files containing size info
-    return df.loc[df['Size'].str.endswith('K')]
-
-
-def get_watershed_forecast_issue_time(duration, watershed, date_string=None, deterministic=False):
-    """
-    get "last modified" date/time stamp from CNRFC watershed ensemble product table
-
-    Arguments:
-        duration (str): one of 'daily' or 'hourly'
-        watershed (str): the name of the watershed forecast group
-        date_string (None or str): None for the latest forecast product or the the YYYYMMDDHH-formatted date
-        deterministic (bool): flag for whether the watershed deterministic forecast is specified
-    Returns:
-        (datetime.datetime or None): the specified last modified date for the watershed product
-    """
-    duration = _validate_duration(duration)
-
-    # store original date_string
-    _date_string = date_string
-
-    # forecast datestamp prefix
-    date_string = _default_date_string(date_string)
-
-    # do not return a datetime if the provided date_string is for a past forecast issuance (this is not stored on the
-    # CNRFC site)
-    if _date_string is not None and _date_string != _default_date_string(None):
-        return None
-
-    if duration == 'daily':
-        url = 'https://www.cnrfc.noaa.gov/ensembleProductCSV.php'
-    
-    elif duration == 'hourly':
-        url = 'https://www.cnrfc.noaa.gov/ensembleHourlyProductCSV.php'
-    
-    if deterministic:
-        if duration == 'daily':
-            raise ValueError('Long-range (daily) deterministic product does not exist.')
-        url = 'https://www.cnrfc.noaa.gov/deterministicHourlyProductCSV.php'
-
-    # extract last-modified details and filenames from forecast product zipfile table
-    table = parse_forecast_archive_table(url)
-    return parser.parse(table.loc[table['Forecast Group']==get_watershed_formatted(watershed),
-                                  'Date/Time Last Modified'].values[0])
-
-
-def get_watershed(cnrfc_id):
-    """
-    get associated hydrologic region for CNRFC forecast location
-    """
-    watersheds = {'klamath': KLAMATH_GAGES,
-                  'NorthCoast': NORTHCOAST_GAGES,
-                  'RussianNapa': RUSSIANNAPA_GAGES,
-                  'UpperSacramento': UPPERSACRAMENTO_GAGES,
-                  'FeatherYuba': FEATHERYUBA_GAGES,
-                  'CachePutah': CACHEPUTAH_GAGES,
-                  'american': AMERICAN_GAGES,
-                  'LowerSacramento': LOWERSACRAMENTO_GAGES,
-                  'CentralCoast': CENTRALCOAST_GAGES,
-                  'SouthernCalifornia': SOUTHERNCALIFORNIA_GAGES,
-                  'Tulare': TULARE_GAGES,
-                  'SanJoaquin': SANJOAQUIN_GAGES,
-                  'N_SanJoaquin': N_SANJOAQUIN_GAGES,
-                  'EastSierra': EASTSIERRA_GAGES,
-                  'Humboldt': HUMBOLDT_GAGES}
-
-    for key, value in watersheds.items():
-        if cnrfc_id.upper() in value:
-            return key
-    else:
-        raise ValueError('cnrfc_id not recognized.')
-
-
-def get_watershed_formatted(watershed):
-    """
-    get associated hydrologic region for CNRFC forecast location
-    """
-    return {'klamath': 'Klamath',
-            'NorthCoast': 'North Coast',
-            'RussianNapa': 'Russian/Napa',
-            'UpperSacramento': 'Upper Sacramento',
-            'FeatherYuba': 'Feather/Yuba',
-            'CachePutah': 'Cache/Putah',
-            'american': 'American',
-            'LowerSacramento': 'Lower Sacramento',
-            'CentralCoast': 'Central Coast',
-            'SouthernCalifornia': 'Southern California',
-            'Tulare': 'Tulare',
-            'SanJoaquin': 'San Joaquin',
-            'N_SanJoaquin': 'North San Joaquin',
-            'EastSierra': 'East Sierra',
-            'Humboldt': 'Humboldt',
-            'SalinasPajaro': 'Salinas/Pajaro',
-            'SouthBay': 'South Bay',
-            'SanDiego_Inland': 'San Diego/Inland'}.get(watershed, watershed)
-
-
-def get_ensemble_first_forecast_ordinate(url=None, df=None):
-    """
-    return the first date of the forecast (GMT) as datetime object
-    """
-    if url is not None and df is None:
-        df = pd.read_csv(url, 
-                         nrows=1, 
-                         header=0, 
-                         skiprows=[1], 
-                         parse_dates=[0], 
-                         index_col=0, 
-                         float_precision='high',
-                         dtype={'FOLC1': float})
-
-    return df.index.tolist()[0].to_pydatetime()
-
-
-def get_ensemble_product_url(product_id, cnrfc_id, data_format=''):
-    """
-    return the URL for the product display
-    """
-    return f'https://www.cnrfc.noaa.gov/ensembleProduct{data_format}.php?id={cnrfc_id}&prodID={product_id}'
-
-
-def get_ensemble_product_1(cnrfc_id):
-    """
-    """
-    raise NotImplementedError
-
-    url = get_ensemble_product_url(1, cnrfc_id)
-    utils.get_web_status(url)
-    return {'data': None, 'info': {'url': url, 'type': '10-Day Probability Plot', 'units': 'TAF'}}
-
-
-def get_ensemble_product_2(cnrfc_id):
-    """
-    http://www.cnrfc.noaa.gov/ensembleProduct.php?id=XXXC1&prodID=2
-
-    (alt text source: https://www.cnrfc.noaa.gov/awipsProducts/RNOWRK10D.php)
-    """
-    url = get_ensemble_product_url(2, cnrfc_id)
-    utils.get_web_status(url)
-
-    # request Ensemble Product 2 page content
-    soup = BeautifulSoup(_get_cnrfc_restricted_content(url), 'html.parser')
-    data_table = soup.find_all('table', {'style': 'standardTable'})[0]
-
-    # parse Tabular 10-Day Streamflow Volume Accumulation (1000s of Acre-Feet) from table
-    df, notes = _parse_blue_table(data_table)
-    df.set_index('Probability', inplace=True)
-
-    # parse title and date updated from table
-    for td in data_table.find_all('td', {'class': 'medBlue-background'}):
-        title, time_issued = str(td.find('strong')).split('<br/>')
-        time_issued = time_issued.removesuffix('</strong>').removeprefix('Data Updated: ')
-
-    return {'data': df, 'info': {'url': url,
-                                 'type': 'Tabular 10-Day Streamflow Volume Accumulation',
-                                 'issue_time': time_issued,
-                                 'units': 'TAF',
-                                 'downloaded': dt.datetime.now().strftime('%Y-%m-%d %H:%M')}}
-
-
-def get_ensemble_product_3(cnrfc_id):
-    """
-    """
-    raise NotImplementedError
-
-    url = get_ensemble_product_url(3, cnrfc_id)
-    utils.get_web_status(url)
-    return {'data': None, 'info': {'url': url, 'type': '5-Day Peaks Plot','units': 'TAF'}}
-
-
-def get_ensemble_product_5(cnrfc_id):
-    """
-    """
-    raise NotImplementedError
-
-    url = get_ensemble_product_url(5, cnrfc_id)
-    utils.get_web_status(url)
-    return {'data': None, 'info': {'url': url, 'type': 'Tabular 5-Day Volume Accumulations', 'units': 'TAF'}}
-
-
-def get_ensemble_product_6(cnrfc_id):
-    """
-    Monthly exceedance volume data is presented in tabular format or plotted as a barchart at
-    the ensemble product page
-    """
-    url = get_ensemble_product_url(6, cnrfc_id)
-    utils.get_web_status(url)
-
-    # request Ensemble Product 6 page content
-    soup = BeautifulSoup(_get_cnrfc_restricted_content(url), 'html.parser')
-    data_table = soup.find_all('table', {'style': 'standardTable'})[0]
-
-    # parse Monthly Volume Exceedance Values from table
-    df, notes = _parse_blue_table(data_table)
-    df.set_index('Prob', inplace=True)
-
-    # parse title and date updated from table
-    for td in data_table.find_all('td', {'class': 'medBlue-background'}):
-        title, time_issued = str(td.find('strong')).split('<br/>')
-        time_issued = time_issued.removesuffix('</strong>').removeprefix('Data Updated: ')
-        title = title.removeprefix('<strong>')
-
-    return {'data': df, 'info': {'url': url,
-                                 'type': title,
-                                 'issue_time': time_issued,
-                                 'units': 'TAF',
-                                 'notes': notes,
-                                 'downloaded': dt.datetime.now().strftime('%Y-%m-%d %H:%M')}}
-
-
-def get_ensemble_product_10(cnrfc_id):
-    """
-    Water Year Accumulated Volume Plot - chart data available through highchart download CSV api
-    Tabular Monthly Volume Accumulation
-
-    @narlesky TO DO - recreate graphic
-    """
-    url = get_ensemble_product_url(10, cnrfc_id)
-    utils.get_web_status(url)
-
-    # request Ensemble Product 10 page content
-    soup = BeautifulSoup(_get_cnrfc_restricted_content(url), 'html.parser')
-    data_table = soup.find_all('table', {'style': 'standardTable'})[0]
-
-    # parse Tabular 10-Day Streamflow Volume Accumulation (1000s of Acre-Feet) from table
-    df, notes = _parse_blue_table(data_table)
-    df.set_index('Probability', inplace=True)
-
-    return {'data': df, 'info': {'url': url,
-                                 'note': '@narlesky TO DO - recreate graphic',
-                                 'type': 'Water Year Accumulated Volume Plot & Tabular Monthly Volume Accumulation',
-                                 'units': 'TAF',
-                                 'downloaded': dt.datetime.now().strftime('%Y-%m-%d %H:%M')}}
-
-
-def get_ensemble_product_11(cnrfc_id):
-    """
-    Multi-Year Accumulated Volume Plot - chart data available through highchart download CSV api
-    Tabular Monthly Volume Accumulation
-    """
-    raise NotImplementedError
-
-    url = get_ensemble_product_url(11, cnrfc_id)
-    utils.get_web_status(url)
-    return {'data': None, 'info': {'url': url,
-                                   'type': 'Multi-Year Accumulated Volume Plot & Tabular Monthly Volume Accumulation',
-                                   'units': 'TAF'}}
-
-
-def get_ensemble_product_12(cnrfc_id):
-    """
-    """
-    raise NotImplementedError
-
-    url = get_ensemble_product_url(12, cnrfc_id)
-    utils.get_web_status(url)
-    return {'data': None, 'info': {'url': url,
-                                   'type': 'Historical Flows (Water Year & Seasonal (Apr-Jul)',
-                                   'units': 'TAF'}}
-
-
-def get_ensemble_product_13(cnrfc_id):
-    """
-    """
-    raise NotImplementedError
-
-    url = get_ensemble_product_url(13, cnrfc_id)
-    utils.get_web_status(url)
-    return {'data': None, 'info': {'url': url, 'type': 'Water Resources Verification', 'units': 'TAF'}}
-
-
-def get_data_report_part_8():
-    """
-    https://www.wrh.noaa.gov/cnrfc/rsa_getprod.php?prod=RNORR8RSA&wfo=cnrfc&version=0
-    """
-    raise NotImplementedError
-
-    url = 'https://www.wrh.noaa.gov/cnrfc/rsa_getprod.php?prod=RNORR8RSA&wfo=cnrfc&version=0'
-    utils.get_web_status(url)
-    return {'data': None, 'info': {'url': url,
-                                   'type': 'Hydrology-meteorology Data Report Part 8',
-                                   'units': 'TAF'}}
+                                 'downloaded': _downloaded_time()}}
 
 
 def get_monthly_reservoir_storage_summary():
+    """
+    Arguments:
+    Returns:
+    Raises:
+        NotImplementedError
+    """
     raise NotImplementedError
 
-    url = 'https://www.cnrfc.noaa.gov/awipsProducts/RNORR6RSA.php'
-    utils.get_web_status(url)
+    url = f'{URL_BASE}/awipsProducts/RNORR6RSA.php'
     return {'data': None, 'info': {'url': url,
                                    'type': 'CNRFC Monthly Reservoir Storage Summary',
                                    'units': 'TAF'}}
@@ -902,7 +581,7 @@ def get_esp_trace_analysis_url(cnrfc_id,
     Raises:
         ValueError
     """
-    url = 'https://www.cnrfc.noaa.gov/ensembleProduct.php?'
+    url = f'{URL_BASE}/ensembleProduct.php?'
 
     # url query parameters
     query_args = [f'id={cnrfc_id}',
@@ -924,7 +603,7 @@ def get_esp_trace_analysis_url(cnrfc_id,
     if start_date_string is not None:
         if len(start_date_string) != 8:
             raise ValueError(f'invalid `start_date_string`: {start_date_string}')
-        query_args.append(f'endDate={start_date_string}')
+        query_args.append(f'startDate={start_date_string}')
 
     if end_date_string is not None:
         if len(end_date_string) != 8:
@@ -951,180 +630,36 @@ def get_esp_trace_analysis_url(cnrfc_id,
     return url
 
 
-def _apply_conversions(df, duration, acre_feet, pdt_convert, as_pdt):
-
-    # convert kcfs/day to cfs/day
-    df = df * 1000.0
-    units = 'cfs'
-
-    if acre_feet:
-        if duration == 'hourly':
-            df = df * (3600 / 43560.0)
-        elif duration == 'daily':
-            df = df * (24 * 3600 / 43560.0)
-        units = 'acre-feet'
-
-    if pdt_convert:
-        df.index = df.index.tz_localize('UTC').tz_convert('America/Los_Angeles')
-        df.index.name = 'America/Los_Angeles'
-
-    elif as_pdt:
-        df.index = [utils.get_localized_datetime(x, 'America/Los_Angeles') for x in df.index]
-        df.index.name = 'America/Los_Angeles'
-
-    return df, units
-
-
-def _get_cnrfc_restricted_content(url):
-    """
-    request page from CNRFC restricted site
-    """
-    basic_auth = requests.auth.HTTPBasicAuth(os.getenv('CNRFC_USER'), os.getenv('CNRFC_PASSWORD'))
-    content = utils.get_session_response(url, auth=basic_auth).content
-    return content
-
-
-def _get_forecast_csv(url):
-    """
-
-    Arguments:
-        url (str): the URL address for the specified forecast product
-    Returns:
-        csvdata (io.BytesIO): the forecast data as in-memory CSV
-    """
-    # data source
-    filename = url.split('/')[-1]
-
-    # check for credentials
-    if not os.getenv('CNRFC_USER'):
-        raise NotImplementedError(''.join(['Must specify CNRFC_USER and CNRFC_PASSWORD environment',
-                                           ' variables for access to restricted site.']))
-
-    # cnrfc authorization header
-    basic_auth = requests.auth.HTTPBasicAuth(os.getenv('CNRFC_USER'), os.getenv('CNRFC_PASSWORD'))
-
-    # initialize requests session with retries
-    content = utils.get_session_response(url, auth=basic_auth).content
-
-    # handle zipfiles
-    if '.zip' in filename:
-
-        # store content in memory and parse zipped file
-        zipdata = io.BytesIO(content)
-        zip_ref = zipfile.ZipFile(zipdata)
-
-        # read filenames in zip archive
-        csv_filename = zip_ref.namelist()[0]
-
-        # extract CSV from zip object
-        csvdata = io.BytesIO(zip_ref.read(csv_filename))
-        zip_ref.close()
-        zipdata.close()
-
-    elif '.csv' in filename or '_csv' in filename:
-        csvdata = io.BytesIO(content)
-
-    return csvdata
-
-
-def get_forecast_csvdata(url):
-    return _get_forecast_csv(url)
-
-
 def get_rating_curve(cnrfc_id):
     """
     returns paired flow and stage data parsed from the text of CNRFC rating curve JavaScript files
 
     Arguments:
-        cnrfc_id (str): forecast point (such as FOLC1)
+        cnrfc_id (str): forecast point (such as DCSC1)
     Returns:
-        result (dict): query result dictionary with 'data' and 'info' keys
+        result (dict): query result dictionary with 'data' (list of (stage, flow) tuples) and 'info' keys
+    Raises:
+        ValueError: if CNRFC has no rating curve file for the location (an unknown code, or a location without a
+            rating, such as a reservoir)
     """
-    # retrieve data from URL
-    url = f'https://www.cnrfc.noaa.gov/data/ratings/{cnrfc_id}_rating.js'
+    # retrieve data from URL; CNRFC answers an unknown code or a location without a rating with a 404 HTML page
+    url = f'{URL_BASE}/data/ratings/{cnrfc_id}_rating.js'
     response = utils.get_session_response(url)
 
-    # check if data exists
-    if response.status_code == 200:
-        raw_data = response.text.splitlines()
+    # filter and extract flow and stage data
+    flow_data = []
+    stage_data = []
+    for line in response.text.splitlines():
+        if line.startswith('ratingFlow.push('):
+            flow_data.append(float(line.split('(')[1].split(')')[0]))
+        elif line.startswith('ratingStage.push('):
+            stage_data.append(float(line.split('(')[1].split(')')[0]))
 
-        # filter and extract flow and stage data
-        flow_data = []
-        stage_data = []
-        for line in raw_data:
-            if line.startswith('ratingFlow'):
-                flow = line.split('(')[1].split(')')[0]
-                flow_data.append(float(flow))
-            elif line.startswith('ratingStage'):
-                stage = line.split('(')[1].split(')')[0]
-                stage_data.append(float(stage))
+    if response.status_code != 200 or not flow_data or not stage_data:
+        raise ValueError(f'{url} did not return a CNRFC rating curve (no ratingStage/ratingFlow values); the file may '
+                         'not exist')
 
-        # pair ratingFlow and ratingStage data
-        data = list(zip(stage_data, flow_data))
-
-    else:
-        print(f'ERROR: Error accessing rating curve URL for: {cnrfc_id}')
-        data = None
+    # pair ratingFlow and ratingStage data
+    data = list(zip(stage_data, flow_data))
 
     return {'data': data, 'info': {'url': url, 'cnrfc_id': cnrfc_id}}
-
-
-def _default_date_string(date_string):
-    """
-    supply expected latest forecast datestamp or use defined date_string argument
-    """
-    if date_string is None:
-        now = utils.get_localized_datetime(dt.datetime.now(), 'UTC')
-        date_string = now.strftime(f'%Y%m%d{6 * math.floor(now.hour/6):02.0f}')
-    
-    # hour validation
-    if date_string[-2:] not in ['00', '06', '12', '18']:
-        raise ValueError('date_string must be of form %Y%m%dXX, where XX is one of 00, 06, 12, 18.')
-    
-    return date_string
-
-
-def _validate_duration(duration):
-    if duration[0].upper() == 'D':
-        return 'daily'
-    elif duration[0].upper() == 'H':
-        return 'hourly'
-    else:
-        raise ValueError('<duration> must be one of daily, hourly')
-
-
-def _parse_blue_table(table_soup):
-    """
-    many CNRFC ensemble data products are stored in similarly-formatted tables
-    """
-
-    # parse header names from table
-    columns = []
-    for td in table_soup.find_all('td', {'class': 'blue-background'}):
-        if bool(td.text.strip()):
-            columns.append(td.text.strip())
-
-    # parse data entries from table
-    rows, notes = [], []
-    for tr in table_soup.find_all('tr'):
-        data_cells = tr.find_all('td', {'class': 'normalText'})
-        if len(data_cells) > 1:
-            row = []
-            for td in data_cells:
-                text = td.text.strip()
-                try:
-                    row.append(float(text))
-                except ValueError:
-                    # '--' is CNRFC's missing-data marker; convert at parse time so
-                    # numeric columns are inferred as float rather than object
-                    row.append(float('nan') if text == '--' else text)
-            rows.append(row)
-        else:
-            try:
-                notes.append(data_cells[0].text.strip())
-            except:
-                pass
-
-    # format as dataframe
-    df = pd.DataFrame(rows, columns=columns)
-    return df, notes
