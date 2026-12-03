@@ -26,7 +26,7 @@ $ python -m pip install "git+https://github.com/MBKEngineers/collect.git@main"
 
 Specify a particular version number
 ```
-$ python -m pip install "git+https://github.com/MBKEngineers/collect.git@v0.0.5" 
+$ python -m pip install "git+https://github.com/MBKEngineers/collect.git@v0.0.6" 
 ```
 
 Specify a particular commit
@@ -37,7 +37,7 @@ $ python -m pip install "git+https://github.com/MBKEngineers/collect.git@1fc560e
 #### Upgrading
 Upgrade to a particular version
 ```
-$ python -m pip install --upgrade "collect @ git+https://github.com/MBKEngineers/collect.git@v0.0.5"
+$ python -m pip install --upgrade "collect @ git+https://github.com/MBKEngineers/collect.git@v0.0.6"
 ```
 
 ### Download the source code for this package.
@@ -53,8 +53,27 @@ $ cd collect
 $ python -m pip install -e .
 ```
 
-#### Install Java
-If you plan to use the `collect.cvo` module which depends on `tabula-py`, you will need to install Java.  Follow the instructions at: https://tabula-py.readthedocs.io/en/latest/getting_started.html
+### Optional extras
+Some modules depend on packages that are not installed by default. Install them as extras:
+
+| Extra | Installs | Needed for | System requirements |
+|---|---|---|---|
+| `cvo` | `tabula-py` | `collect.cvo` (CVO monthly report PDFs) | Java ([tabula-py setup](https://tabula-py.readthedocs.io/en/latest/getting_started.html)) |
+| `swp` | `pdftotext` | `collect.dwr.swp.get_raw_text`, `collect.dwr.swp.get_oco_tabular_data` | Poppler ([pdftotext setup](https://github.com/jalan/pdftotext#os-dependencies)) |
+| `filters` | `scipy` | `collect.utils.filters` | |
+| `docs` | Sphinx and themes | Building the documentation | |
+
+From a local clone:
+```
+$ python -m pip install -e ".[cvo]"
+```
+
+From GitHub:
+```
+$ python -m pip install "collect[cvo] @ git+https://github.com/MBKEngineers/collect.git@main"
+```
+
+Combine extras with commas, e.g. `".[cvo,swp,filters]"`.
 
 ### Updating Documentation
 The `collect` module uses Sphinx to generate documentation from doc-strings in the project.  To update and access documentation files, make sure that Sphinx is installed:

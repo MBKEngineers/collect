@@ -6,20 +6,18 @@ build-backend = "setuptools.build_meta"
 include = ["collect*"]
 
 [project]
-version = "0.0.5"
+version = "0.0.6"
 name = "collect"
 description = "Contains various web-scraping utilities used at MBK Engineers"
 readme = "README.md"
 requires-python = ">= 3.11"
 dependencies = [
   "numpy>=2.2.6",
-  "pandas>=2.2.3,<3",
+  "pandas>=2.2.2,<3",
   "beautifulsoup4==4.12.3",
   "html5lib==1.1",
   "python-dateutil==2.9.0",
   "requests>=2.33.1",
-  "selenium==4.15.2",
-  "tabula-py==2.10.0"
 ]
 authors = [
   {name = "Carly Narlesky", email = "narlesky@mbkengineers.com"},
@@ -48,6 +46,12 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
+casgem = [
+  "selenium==4.15.2"
+]
+cvo = [
+  "tabula-py==2.10.0"
+]
 swp = [
   "pdftotext==2.2.2"
 ]
