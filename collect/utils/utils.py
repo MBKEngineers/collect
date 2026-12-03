@@ -3,21 +3,12 @@ collect.utils.utils
 ============================================================
 The utilities module of MBK Engineers' collect project
 """
-import urllib3
-# disable warnings in crontab logs
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-
-import urllib3.contrib.pyopenssl
-urllib3.contrib.pyopenssl.inject_into_urllib3()
-
-# import ssl
+from zoneinfo import ZoneInfo
 
 import requests
-from requests.packages.urllib3.util.retry import Retry
 from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
-
-from zoneinfo import ZoneInfo
 
 # timezone constructor, kept for existing callers (collect requires Python >= 3.11, so zoneinfo is always available)
 tz_function = ZoneInfo
@@ -30,7 +21,7 @@ def get_session_response(url, auth=None, verify=None):
     Arguments:
         url (str): valid web URL
         auth (requests.auth.HTTPBasicAuth): username/password verification for authenticating request
-        verify (bool or ssl.CERT_NONE): if provided, this verify parameter is passed to session.get
+        verify (bool or str): False to skip certificate verification, or supply path to a CA bundle
     Returns:
         (requests.models.Response): the response object with site content specified by URL
     """

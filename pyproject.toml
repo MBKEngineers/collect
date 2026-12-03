@@ -16,7 +16,6 @@ dependencies = [
   "pandas>=2.2.3,<3",
   "beautifulsoup4==4.12.3",
   "html5lib==1.1",
-  "pyOpenSSL==23.3.0",
   "python-dateutil==2.9.0",
   "requests==2.32.3",
   "selenium==4.15.2",
