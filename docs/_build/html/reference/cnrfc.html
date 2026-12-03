@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>collect.cnrfc &mdash; collect 0.1 documentation</title>
+      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+      <link rel="stylesheet" href="../_static/css/custom.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
+        <script src="../_static/jquery.js"></script>
+        <script src="../_static/underscore.js"></script>
+        <script src="../_static/doctools.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="collect.dwr" href="dwr.html" />
+    <link rel="prev" title="collect.alert" href="alert.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+            <a href="../index.html" class="icon icon-home"> collect
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../about.html">About collect</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../about.html#project-source-code">Project Source Code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../about.html#contributing">Contributing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../about.html#updating-documentation">Updating Documentation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Setup instructions</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../installation.html#create-a-virtual-environment">Create a virtual environment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../installation.html#install-the-latest-version-directly-from-github">Install the latest version directly from GitHub</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation.html#upgrading">Upgrading</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation.html#download-source-code">Download source code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../installation.html#install-collect">Install <code class="docutils literal notranslate"><span class="pre">collect</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../installation.html#optional-extras">Optional extras</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../installation.html#updating-documentation">Updating Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../installation.html#namespace">Namespace</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../installation.html#adding-new-modules">Adding new modules</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../examples.html">Example usage</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">collect</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="alert.html">collect.alert</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="alert.html#collect-alert-alert">collect.alert.alert</a></li>
+</ul>
+</li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">collect.cnrfc</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#collect-cnrfc-cnrfc">collect.cnrfc.cnrfc</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#collect-cnrfc-constants">collect.cnrfc.constants</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#collect-cnrfc-ensemble-products">collect.cnrfc.ensemble_products</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#collect-cnrfc-gages">collect.cnrfc.gages</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#collect-cnrfc-utils">collect.cnrfc._utils</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#collect-cnrfc-watersheds">collect.cnrfc.watersheds</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="dwr.html">collect.dwr</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="dwr.html#collect-dwr-b120">collect.dwr.b120</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dwr.html#collect-dwr-casgem">collect.dwr.casgem</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dwr.html#collect-dwr-cawdl-cawdl">collect.dwr.cawdl.cawdl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dwr.html#collect-dwr-cdec">collect.dwr.cdec</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="dwr.html#collect-dwr-cdec-queries">collect.dwr.cdec.queries</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="dwr.html#collect-dwr-errors">collect.dwr.errors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dwr.html#collect-dwr-info">collect.dwr.info</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dwr.html#collect-dwr-swp">collect.dwr.swp</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dwr.html#collect-dwr-wsi">collect.dwr.wsi</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="nid.html">collect.nid</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="nid.html#collect-nid-nid">collect.nid.nid</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="usace.html">collect.usace</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="usace.html#collect-usace-wcds">collect.usace.wcds</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="usgs.html">collect.usgs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="usgs.html#collect-usgs-usgs">collect.usgs.usgs</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="utils.html">collect.utils</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="utils.html#collect-utils-utils">collect.utils.utils</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="cvo.html">collect.cvo</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="cvo.html#collect-cvo-cvo">collect.cvo.cvo</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">collect</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home"></a> &raquo;</li>
+          <li><a href="index.html">collect</a> &raquo;</li>
+      <li>collect.cnrfc</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/reference/cnrfc.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <span class="target" id="module-collect.cnrfc"></span><section id="collect-cnrfc">
+<h1>collect.cnrfc<a class="headerlink" href="#collect-cnrfc" title="Permalink to this headline"></a></h1>
+<p>access CNRFC forecasts</p>
+<span class="target" id="module-collect.cnrfc.cnrfc"></span><section id="collect-cnrfc-cnrfc">
+<h2>collect.cnrfc.cnrfc<a class="headerlink" href="#collect-cnrfc-cnrfc" title="Permalink to this headline"></a></h2>
+<p>access CNRFC forecasts</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.cnrfc.get_deterministic_forecast">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.cnrfc.</span></span><span class="sig-name descname"><span class="pre">get_deterministic_forecast</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">truncate_historical</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">release</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">product</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.cnrfc.get_deterministic_forecast" title="Permalink to this definition"></a></dt>
+<dd><p>deterministic forecast for a location and product</p>
+<p>deprecated: use <cite>get_river_forecast</cite>, <cite>get_inflow_forecast</cite>, or <cite>get_release_forecast</cite>; this method will be
+removed in a future version</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cnrfc_id</strong> (<em>str</em>) – the 5-character CNRFC forecast location code</p></li>
+<li><p><strong>truncate_historical</strong> (<em>bool</em>) – flag for whether to trim historical timeseries from record</p></li>
+<li><p><strong>release</strong> (<em>bool</em>) – flag for the reservoir release forecast, as in collect 0.0.4; with release=False and no
+product, a reservoir inflow point returns its inflow forecast and any other location its river forecast</p></li>
+<li><p><strong>product</strong> (<em>str</em><em> or </em><em>None</em>) – one of ‘rvf’ (river forecast), ‘inflow’ (reservoir inflow forecast), or ‘release’
+(reservoir release forecast); overrides release</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>the result of the matching get_*_forecast method (current result format: zone-aware index and info</dt><dd><p>times)</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(dict)</p>
+</dd>
+<dt class="field-even">Raises</dt>
+<dd class="field-even"><p><strong>ValueError</strong> – for an unknown product, release=True with another product, or as raised by the matching
+    get_*_forecast method</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.cnrfc.get_elevation_ensemble_forecast">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.cnrfc.</span></span><span class="sig-name descname"><span class="pre">get_elevation_ensemble_forecast</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pdt_convert</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.cnrfc.get_elevation_ensemble_forecast" title="Permalink to this definition"></a></dt>
+<dd><p>retrieves the hourly reservoir water-surface elevation (PELE) ensemble traces, in feet, for a reservoir location
+(e.g. THLC1, CLKC1; see collect.cnrfc.gages.RESERVOIR_LEVEL_GAGES) from
+<a class="reference external" href="https://www.cnrfc.noaa.gov/csv/XXXC1_hefs_csv_hourly_pele.csv">https://www.cnrfc.noaa.gov/csv/XXXC1_hefs_csv_hourly_pele.csv</a></p>
+<p>CNRFC publishes elevation ensembles at an hourly timestep only. Some locations (e.g. CLKC1) also have flow
+ensembles, available from get_ensemble_forecast; others (e.g. THLC1) have elevation ensembles only</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cnrfc_id</strong> (<em>str</em>) – the 5-character CNRFC forecast location code</p></li>
+<li><p><strong>pdt_convert</strong> (<em>bool</em>) – flag to convert from UTC/GMT to Pacific timezone</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>dictionary with data (dataframe) entry and info metadata dict; columns are (location, ‘PELE’, member)</dt><dd><p>with members numbered from 1; the index is localized to UTC (named ‘GMT’), or America/Los_Angeles with
+pdt_convert; info has ‘units_stage’ (‘feet’), ‘first_ordinate’ is a datetime in the index’s zone, and
+‘issue_time’ (or None) and ‘downloaded’ are datetimes localized to America/Los_Angeles</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(dict)</p>
+</dd>
+<dt class="field-even">Raises</dt>
+<dd class="field-even"><p><strong>ValueError</strong> – if CNRFC has no elevation ensemble file for the location</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.cnrfc.get_ensemble_forecast">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.cnrfc.</span></span><span class="sig-name descname"><span class="pre">get_ensemble_forecast</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">acre_feet</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pdt_convert</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">as_pdt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.cnrfc.get_ensemble_forecast" title="Permalink to this definition"></a></dt>
+<dd><p>retrieves hourly ensemble traces (short-range ensemble product 3) available at this URL pattern
+<a class="reference external" href="https://www.cnrfc.noaa.gov/ensembleProduct.php?id=XXXC1&amp;prodID=3">https://www.cnrfc.noaa.gov/ensembleProduct.php?id=XXXC1&amp;prodID=3</a></p>
+<p>The csv for the latest forecast issuance is directly available at
+<a class="reference external" href="https://www.cnrfc.noaa.gov/csv/XXXC1_hefs_csv_XXXXX.csv">https://www.cnrfc.noaa.gov/csv/XXXC1_hefs_csv_XXXXX.csv</a>. For reservoir elevation (PELE) ensembles, use
+get_elevation_ensemble_forecast</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cnrfc_id</strong> (<em>str</em>) – the 5-character CNRFC forecast location code</p></li>
+<li><p><strong>duration</strong> (<em>str</em>) – forecast data timestep (hourly or daily)</p></li>
+<li><p><strong>acre_feet</strong> (<em>bool</em>) – flag to convert flows to volumes</p></li>
+<li><p><strong>pdt_convert</strong> (<em>bool</em>) – flag to convert from UTC/GMT to Pacific timezone</p></li>
+<li><p><strong>as_pdt</strong> (<em>bool</em>) – retired; raises ValueError if True (it labeled the GMT times as Pacific without converting
+them). Use pdt_convert=True</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>dictionary with data (dataframe) entry and info metadata dict; columns are (location, parameter,</dt><dd><p>member) with members numbered from 1; the index is localized to UTC (named ‘GMT’), or
+America/Los_Angeles with pdt_convert; ‘first_ordinate’ is a datetime in the index’s zone, and
+‘issue_time’ (or None) and ‘downloaded’ are datetimes localized to America/Los_Angeles</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(dict)</p>
+</dd>
+<dt class="field-even">Raises</dt>
+<dd class="field-even"><p><strong>ValueError</strong> – if CNRFC has no such ensemble file for the location (for a location with only reservoir elevation
+    ensembles, such as THLC1, the message points to get_elevation_ensemble_forecast)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.cnrfc.get_esp_trace_analysis_url">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.cnrfc.</span></span><span class="sig-name descname"><span class="pre">get_esp_trace_analysis_url</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">interval</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'day'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'mean'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plot_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'traces'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'forecastInfo'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">product_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'table'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date_string</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_date_string</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end_date_string</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.cnrfc.get_esp_trace_analysis_url" title="Permalink to this definition"></a></dt>
+<dd><p><a class="reference external" href="https://www.cnrfc.noaa.gov/esp_trace_analysis.php">https://www.cnrfc.noaa.gov/esp_trace_analysis.php</a> describes the menu of options for building an ensemble forecast
+product from the following options</p>
+<blockquote>
+<div><ol class="arabic simple">
+<li><p>Select an HEFS Trace Location</p></li>
+<li><p>Select an Accumulation Type</p></li>
+<li><p>Select an Interval</p></li>
+<li><p>Select a Distribution Type</p></li>
+<li><p>Select a Starting Date</p></li>
+<li><p>Select an Ending Date</p></li>
+<li><p>Select a Plot Option and Generate</p></li>
+<li><p>Select a Table Option and Generate</p></li>
+</ol>
+</div></blockquote>
+<p>The base url for the user interface to do so is at <a class="reference external" href="https://www.cnrfc.noaa.gov/ensembleProduct.php">https://www.cnrfc.noaa.gov/ensembleProduct.php</a></p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cnrfc_id</strong> (<em>str</em>) – HEFS trace location</p></li>
+<li><p><strong>interval</strong> (<em>str</em>) – horizon for the product</p></li>
+<li><p><strong>value_type</strong> (<em>str</em>) – accumulation type to apply to the traces</p></li>
+<li><p><strong>plot_type</strong> (<em>str</em>) – plot option</p></li>
+<li><p><strong>table_type</strong> (<em>str</em>) – table option</p></li>
+<li><p><strong>product_type</strong> (<em>str</em>) – product format option</p></li>
+<li><p><strong>date_string</strong> (<em>str</em>) – optional forecast date as a string in format YYYYMMDD; defaults to most recent forecast date</p></li>
+<li><p><strong>start_date_string</strong> (<em>str</em>) – optional analysis start date formatted as YYYYMMDD</p></li>
+<li><p><strong>end_date_string</strong> (<em>None</em><em>, </em><em>str</em>) – optional analysis end date formatted as YYYYMMDD</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>the string url for the product</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>url (str)</p>
+</dd>
+<dt class="field-even">Raises</dt>
+<dd class="field-even"><p><strong>ValueError</strong> – </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.cnrfc.get_forecast_csvdata">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.cnrfc.</span></span><span class="sig-name descname"><span class="pre">get_forecast_csvdata</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.cnrfc.get_forecast_csvdata" title="Permalink to this definition"></a></dt>
+<dd><p>get a CNRFC forecast CSV, or the CSV inside a zipped forecast file, as an in-memory file-like object</p>
+<p>deprecated: use <cite>_get_forecast_csv(url)</cite>, which returns the same in-memory CSV; this method will be removed in a
+future version</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>url</strong> (<em>str</em>) – the URL address for the forecast CSV or zipped CSV file</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>the forecast data as in-memory CSV</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(io.BytesIO)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.cnrfc.get_forecast_meta_deterministic">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.cnrfc.</span></span><span class="sig-name descname"><span class="pre">get_forecast_meta_deterministic</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">first_ordinate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">release</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">product</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.cnrfc.get_forecast_meta_deterministic" title="Permalink to this definition"></a></dt>
+<dd><p>title, plot type, and issuance times from a deterministic forecast product page</p>
+<p>deprecated: use <cite>get_river_forecast_meta</cite>, <cite>get_inflow_forecast_meta</cite>, or <cite>get_release_forecast_meta</cite>; this method
+will be removed in a future version</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cnrfc_id</strong> (<em>str</em>) – the 5-character CNRFC forecast location code</p></li>
+<li><p><strong>first_ordinate</strong> (<em>bool</em>) – flag for whether to also return the first forecast timestep, taken from the forecast CSV</p></li>
+<li><p><strong>release</strong> (<em>bool</em>) – flag for the reservoir release forecast, as in collect 0.0.4; with release=False and no
+product, a reservoir inflow point returns its inflow forecast and any other location its river forecast</p></li>
+<li><p><strong>product</strong> (<em>str</em><em> or </em><em>None</em>) – one of ‘rvf’ (river forecast), ‘inflow’ (reservoir inflow forecast), or ‘release’
+(reservoir release forecast); overrides release</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>the result of the matching get_*_forecast_meta method</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(tuple)</p>
+</dd>
+<dt class="field-even">Raises</dt>
+<dd class="field-even"><p><strong>ValueError</strong> – for an unknown product, release=True with another product, or as raised by the matching
+    get_*_forecast_meta method</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.cnrfc.get_gage_group">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.cnrfc.</span></span><span class="sig-name descname"><span class="pre">get_gage_group</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rvf</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inflow</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">release</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ensemble</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.cnrfc.get_gage_group" title="Permalink to this definition"></a></dt>
+<dd><p>current CNRFC forecast location codes for the selected forecast products, read from the location lists behind
+the CNRFC home page map:</p>
+<p><a class="reference external" href="https://www.cnrfc.noaa.gov/data/kml/riverFcst.xml">https://www.cnrfc.noaa.gov/data/kml/riverFcst.xml</a> - river forecast points (rvf)
+<a class="reference external" href="https://www.cnrfc.noaa.gov/data/kml/rsvrInflow.xml">https://www.cnrfc.noaa.gov/data/kml/rsvrInflow.xml</a> - reservoir inflow forecast points (inflow)
+<a class="reference external" href="https://www.cnrfc.noaa.gov/data/kml/rsvrRelease.xml">https://www.cnrfc.noaa.gov/data/kml/rsvrRelease.xml</a> - reservoir release forecast points (release)
+<a class="reference external" href="https://www.cnrfc.noaa.gov/data/kml/ensPoints.xml">https://www.cnrfc.noaa.gov/data/kml/ensPoints.xml</a> - ensemble forecast points (ensemble)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rvf</strong> (<em>bool</em>) – include river forecast points, the “Forecast” and “Other” points served on graphicalRVF routes</p></li>
+<li><p><strong>inflow</strong> (<em>bool</em>) – include reservoir inflow forecast points, served on graphicalRVF-inflows routes</p></li>
+<li><p><strong>release</strong> (<em>bool</em>) – include reservoir release forecast points, served on graphicalRelease routes</p></li>
+<li><p><strong>ensemble</strong> (<em>bool</em>) – include ensemble forecast points</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>sorted, unique location codes in any of the selected groups; empty if no group is selected</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(list)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.cnrfc.get_inflow_forecast">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.cnrfc.</span></span><span class="sig-name descname"><span class="pre">get_inflow_forecast</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">truncate_historical</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.cnrfc.get_inflow_forecast" title="Permalink to this definition"></a></dt>
+<dd><p>deterministic reservoir inflow forecast (graphicalRVF-inflows_csv.php) for a reservoir inflow forecast point</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cnrfc_id</strong> (<em>str</em>) – the 5-character CNRFC forecast location code (e.g. ORDC1)</p></li>
+<li><p><strong>truncate_historical</strong> (<em>bool</em>) – flag for whether to trim historical timeseries from record</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>dictionary with data (dataframe) entry and info metadata dict; flow series are ‘forecast’ and</dt><dd><p>’historical’; the index is localized to America/Los_Angeles (named ‘PDT/PST’), and the info times
+(‘first_ordinate’, ‘issue_time’, ‘next_issue’, ‘downloaded’) are datetimes localized to
+America/Los_Angeles</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(dict)</p>
+</dd>
+<dt class="field-even">Raises</dt>
+<dd class="field-even"><p><strong>ValueError</strong> – if CNRFC does not serve an inflow forecast for the location, returns no rows</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.cnrfc.get_inflow_forecast_meta">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.cnrfc.</span></span><span class="sig-name descname"><span class="pre">get_inflow_forecast_meta</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">first_ordinate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.cnrfc.get_inflow_forecast_meta" title="Permalink to this definition"></a></dt>
+<dd><p>title, plot type, and issuance times from the reservoir inflow forecast product page (reservoir.php)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cnrfc_id</strong> (<em>str</em>) – the 5-character CNRFC forecast location code</p></li>
+<li><p><strong>first_ordinate</strong> (<em>bool</em>) – flag for whether to also return the first forecast timestep, taken from the forecast CSV</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>issuance time, next issuance time, title, plot type, and the first forecast timestep if requested</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(tuple)</p>
+</dd>
+<dt class="field-even">Raises</dt>
+<dd class="field-even"><p><strong>ValueError</strong> – if CNRFC does not serve an inflow forecast for the location (“Invalid ID”)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.cnrfc.get_monthly_reservoir_storage_summary">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.cnrfc.</span></span><span class="sig-name descname"><span class="pre">get_monthly_reservoir_storage_summary</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.cnrfc.get_monthly_reservoir_storage_summary" title="Permalink to this definition"></a></dt>
+<dd><p>Arguments:
+Returns:
+:raises NotImplementedError:</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.cnrfc.get_rating_curve">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.cnrfc.</span></span><span class="sig-name descname"><span class="pre">get_rating_curve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.cnrfc.get_rating_curve" title="Permalink to this definition"></a></dt>
+<dd><p>returns paired flow and stage data parsed from the text of CNRFC rating curve JavaScript files</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>cnrfc_id</strong> (<em>str</em>) – forecast point (such as DCSC1)</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>query result dictionary with ‘data’ (list of (stage, flow) tuples) and ‘info’ keys</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>result (dict)</p>
+</dd>
+<dt class="field-even">Raises</dt>
+<dd class="field-even"><p><strong>ValueError</strong> – if CNRFC has no rating curve file for the location (an unknown code, or a location without a
+    rating, such as a reservoir)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.cnrfc.get_release_forecast">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.cnrfc.</span></span><span class="sig-name descname"><span class="pre">get_release_forecast</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">truncate_historical</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.cnrfc.get_release_forecast" title="Permalink to this definition"></a></dt>
+<dd><p>deterministic reservoir release forecast (graphicalRelease_csv.php) for a reservoir release forecast point</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cnrfc_id</strong> (<em>str</em>) – the 5-character CNRFC forecast location code (e.g. ORDC1)</p></li>
+<li><p><strong>truncate_historical</strong> (<em>bool</em>) – flag for whether to trim historical timeseries from record</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>dictionary with data (dataframe) entry and info metadata dict; release flow series are ‘forecast’ and</dt><dd><p>’historical’; the index is localized to America/Los_Angeles (named ‘PDT/PST’), and the info times
+(‘first_ordinate’, ‘issue_time’, ‘next_issue’, ‘downloaded’) are datetimes localized to
+America/Los_Angeles</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(dict)</p>
+</dd>
+<dt class="field-even">Raises</dt>
+<dd class="field-even"><p><strong>ValueError</strong> – if CNRFC does not serve a release forecast for the location, returns no rows</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.cnrfc.get_release_forecast_meta">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.cnrfc.</span></span><span class="sig-name descname"><span class="pre">get_release_forecast_meta</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">first_ordinate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.cnrfc.get_release_forecast_meta" title="Permalink to this definition"></a></dt>
+<dd><p>title, plot type, and issuance times from the reservoir release forecast product page (reservoirRelease.php)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cnrfc_id</strong> (<em>str</em>) – the 5-character CNRFC forecast location code</p></li>
+<li><p><strong>first_ordinate</strong> (<em>bool</em>) – flag for whether to also return the first forecast timestep, taken from the forecast CSV</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>issuance time, next issuance time, title, plot type, and the first forecast timestep if requested</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(tuple)</p>
+</dd>
+<dt class="field-even">Raises</dt>
+<dd class="field-even"><p><strong>ValueError</strong> – if CNRFC does not serve a release forecast for the location (“Invalid ID”)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.cnrfc.get_river_forecast">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.cnrfc.</span></span><span class="sig-name descname"><span class="pre">get_river_forecast</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">truncate_historical</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.cnrfc.get_river_forecast" title="Permalink to this definition"></a></dt>
+<dd><p>deterministic river forecast (graphicalRVF_csv.php) for a river forecast point, with flow and/or stage</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cnrfc_id</strong> (<em>str</em>) – the 5-character CNRFC forecast location code (e.g. BDBC1)</p></li>
+<li><p><strong>truncate_historical</strong> (<em>bool</em>) – flag for whether to trim historical timeseries from record</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>dictionary with data (dataframe) entry and info metadata dict; flow series are ‘forecast’ and</dt><dd><p>’historical’ and stage series are ‘forecast_stage’ and ‘historical_stage’, for the value columns the
+location provides, with matching ‘units’ and ‘units_stage’ info keys; the index is localized to
+America/Los_Angeles (named ‘PDT/PST’), and the info times (‘first_ordinate’, ‘issue_time’, ‘next_issue’,
+‘downloaded’) are datetimes localized to America/Los_Angeles</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(dict)</p>
+</dd>
+<dt class="field-even">Raises</dt>
+<dd class="field-even"><p><strong>ValueError</strong> – if CNRFC does not serve a river forecast for the location, returns no rows</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.cnrfc.get_river_forecast_meta">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.cnrfc.</span></span><span class="sig-name descname"><span class="pre">get_river_forecast_meta</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">first_ordinate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.cnrfc.get_river_forecast_meta" title="Permalink to this definition"></a></dt>
+<dd><p>title, plot type, and issuance times from the river forecast product page (graphicalRVF.php)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cnrfc_id</strong> (<em>str</em>) – the 5-character CNRFC forecast location code</p></li>
+<li><p><strong>first_ordinate</strong> (<em>bool</em>) – flag for whether to also return the first forecast timestep, taken from the forecast CSV</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>issuance time, next issuance time, title, plot type, and the first forecast timestep if requested</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(tuple)</p>
+</dd>
+<dt class="field-even">Raises</dt>
+<dd class="field-even"><p><strong>ValueError</strong> – if CNRFC does not serve a river forecast for the location (“Invalid ID”)</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<span class="target" id="module-collect.cnrfc.constants"></span><section id="collect-cnrfc-constants">
+<h2>collect.cnrfc.constants<a class="headerlink" href="#collect-cnrfc-constants" title="Permalink to this headline"></a></h2>
+<p>Defines the base URL for the production CNRFC domain and catalog with expected source and shape of data for the
+deterministic forecast products.  Variables should be registered in this module when they will be imported across
+multiple files in collect.cnrfc.</p>
+</section>
+<span class="target" id="module-collect.cnrfc.ensemble_products"></span><section id="collect-cnrfc-ensemble-products">
+<h2>collect.cnrfc.ensemble_products<a class="headerlink" href="#collect-cnrfc-ensemble-products" title="Permalink to this headline"></a></h2>
+<p>access CNRFC forecasts</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.ensemble_products.get_ensemble_product_1">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.ensemble_products.</span></span><span class="sig-name descname"><span class="pre">get_ensemble_product_1</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.ensemble_products.get_ensemble_product_1" title="Permalink to this definition"></a></dt>
+<dd><p>Short-Range Ensemble Product 1; hourly timestep, 10-Day Probability Plot</p>
+<dl class="simple">
+<dt>See <a class="reference external" href="https://www.cnrfc.noaa.gov/ensembleProduct.php">https://www.cnrfc.noaa.gov/ensembleProduct.php</a>?id={cnrfc_id}&amp;prodID=1</dt><dd><p><a class="reference external" href="https://www.cnrfc.noaa.gov/images/ensembles">https://www.cnrfc.noaa.gov/images/ensembles</a>/{cnrfc_id}.ens_boxwhisker.png
+<a class="reference external" href="https://www.cnrfc.noaa.gov/images/ensembles">https://www.cnrfc.noaa.gov/images/ensembles</a>/{cnrfc_id}.ens_10day.png</p>
+</dd>
+</dl>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>cnrfc_id</strong> (<em>str</em>) – forecast point (such as FOLC1)</p>
+</dd>
+</dl>
+<p>Returns:
+:raises NotImplementedError:</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.ensemble_products.get_ensemble_product_10">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.ensemble_products.</span></span><span class="sig-name descname"><span class="pre">get_ensemble_product_10</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.ensemble_products.get_ensemble_product_10" title="Permalink to this definition"></a></dt>
+<dd><p>Long-Range Ensemble Product 10; daily timestep, Tabular Monthly Volume Accumulation
+Water Year Accumulated Volume Plot - chart data available through highchart download CSV api
+Tabular Monthly Volume Accumulation</p>
+<p>&#64;narlesky TO DO - recreate graphic</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>cnrfc_id</strong> (<em>str</em>) – forecast point (such as FOLC1)</p>
+</dd>
+</dl>
+<p>Returns:
+:raises ValueError: if CNRFC does not serve ensemble products for the location (“Invalid ID”)</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.ensemble_products.get_ensemble_product_11">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.ensemble_products.</span></span><span class="sig-name descname"><span class="pre">get_ensemble_product_11</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.ensemble_products.get_ensemble_product_11" title="Permalink to this definition"></a></dt>
+<dd><p>Long-Range Ensemble Product 11; daily timestep, Multi-Year Accumulated Volume Plot &amp; Tabular Monthly Volume
+Accumulation - chart data available through highchart download CSV api</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>cnrfc_id</strong> (<em>str</em>) – forecast point (such as FOLC1)</p>
+</dd>
+</dl>
+<p>Returns:
+:raises NotImplementedError:</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.ensemble_products.get_ensemble_product_12">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.ensemble_products.</span></span><span class="sig-name descname"><span class="pre">get_ensemble_product_12</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.ensemble_products.get_ensemble_product_12" title="Permalink to this definition"></a></dt>
+<dd><p>Long-Range Ensemble Product 12; daily timestep, Water Year or Seasonal (Apr-Jul) Historical Flow
+Historical Flows (Water Year &amp; Seasonal (Apr-Jul)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>cnrfc_id</strong> (<em>str</em>) – forecast point (such as FOLC1)</p>
+</dd>
+</dl>
+<p>Returns:
+:raises NotImplementedError:</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.ensemble_products.get_ensemble_product_13">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.ensemble_products.</span></span><span class="sig-name descname"><span class="pre">get_ensemble_product_13</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.ensemble_products.get_ensemble_product_13" title="Permalink to this definition"></a></dt>
+<dd><p>Long-Range Ensemble Product 13; daily timestep, Water Resources Verification</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>cnrfc_id</strong> (<em>str</em>) – forecast point (such as FOLC1)</p>
+</dd>
+</dl>
+<p>Returns:
+:raises NotImplementedError:</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.ensemble_products.get_ensemble_product_2">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.ensemble_products.</span></span><span class="sig-name descname"><span class="pre">get_ensemble_product_2</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.ensemble_products.get_ensemble_product_2" title="Permalink to this definition"></a></dt>
+<dd><p>Short-Range Ensemble Product 2; hourly timestep, 10-Day Accumulated Volume</p>
+<p><a class="reference external" href="https://www.cnrfc.noaa.gov/ensembleProduct.php?id=XXXC1&amp;prodID=2">https://www.cnrfc.noaa.gov/ensembleProduct.php?id=XXXC1&amp;prodID=2</a></p>
+<p>(alt text source: <a class="reference external" href="https://www.cnrfc.noaa.gov/awipsProducts/RNOWRK10D.php">https://www.cnrfc.noaa.gov/awipsProducts/RNOWRK10D.php</a>)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>cnrfc_id</strong> (<em>str</em>) – forecast point (such as FOLC1)</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>data and info; info ‘issue_time’ (None if the product is unavailable for the location),</dt><dd><p>’data_updated’, and ‘downloaded’ are datetimes localized to America/Los_Angeles</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(dict)</p>
+</dd>
+<dt class="field-even">Raises</dt>
+<dd class="field-even"><p><strong>ValueError</strong> – if CNRFC does not serve ensemble products for the location (“Invalid ID”)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.ensemble_products.get_ensemble_product_3">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.ensemble_products.</span></span><span class="sig-name descname"><span class="pre">get_ensemble_product_3</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.ensemble_products.get_ensemble_product_3" title="Permalink to this definition"></a></dt>
+<dd><p>Short-Range Ensemble Product 3; hourly timestep, Hourly Peak Flow Probabilities plot</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>cnrfc_id</strong> (<em>str</em>) – forecast point (such as FOLC1)</p>
+</dd>
+</dl>
+<p>Returns:
+:raises NotImplementedError:</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.ensemble_products.get_ensemble_product_4">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.ensemble_products.</span></span><span class="sig-name descname"><span class="pre">get_ensemble_product_4</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.ensemble_products.get_ensemble_product_4" title="Permalink to this definition"></a></dt>
+<dd><p>Short-Range Ensemble Product 4; hourly timestep, Threshold Plot</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>cnrfc_id</strong> (<em>str</em>) – forecast point (such as FOLC1)</p>
+</dd>
+</dl>
+<p>Returns:
+:raises NotImplementedError:</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.ensemble_products.get_ensemble_product_5">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.ensemble_products.</span></span><span class="sig-name descname"><span class="pre">get_ensemble_product_5</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.ensemble_products.get_ensemble_product_5" title="Permalink to this definition"></a></dt>
+<dd><p>Short-Range Ensemble Product 5; hourly timestep, 4x5-Day Probability Plot &amp; Tabular 5-Day Volume Accumulations</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>cnrfc_id</strong> (<em>str</em>) – forecast point (such as FOLC1)</p>
+</dd>
+</dl>
+<p>Returns:
+:raises NotImplementedError:</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.ensemble_products.get_ensemble_product_6">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.ensemble_products.</span></span><span class="sig-name descname"><span class="pre">get_ensemble_product_6</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.ensemble_products.get_ensemble_product_6" title="Permalink to this definition"></a></dt>
+<dd><p>Long-Range Ensemble Product 6; daily timestep, Monthly Streamflow Volume</p>
+<p>Monthly exceedance volume data is presented in tabular format or plotted as a barchart at
+the ensemble product page</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>cnrfc_id</strong> (<em>str</em>) – forecast point (such as FOLC1)</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>data and info; info ‘issue_time’ (None if the product is unavailable for the location),</dt><dd><p>’data_updated’, and ‘downloaded’ are datetimes localized to America/Los_Angeles</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(dict)</p>
+</dd>
+<dt class="field-even">Raises</dt>
+<dd class="field-even"><p><strong>ValueError</strong> – if CNRFC does not serve ensemble products for the location (“Invalid ID”)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.ensemble_products.get_ensemble_product_7">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.ensemble_products.</span></span><span class="sig-name descname"><span class="pre">get_ensemble_product_7</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">water_year</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.ensemble_products.get_ensemble_product_7" title="Permalink to this definition"></a></dt>
+<dd><p>Long-Range Ensemble Product 7; daily timestep, Seasonal Trend Plot</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cnrfc_id</strong> (<em>str</em>) – forecast point (such as FOLC1)</p></li>
+<li><p><strong>water_year</strong> (<em>str</em><em>, </em><em>int</em>) – water year for forecast</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>data and info</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(dict)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.ensemble_products.get_ensemble_product_8">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.ensemble_products.</span></span><span class="sig-name descname"><span class="pre">get_ensemble_product_8</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">interval</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plot_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">product_type</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.ensemble_products.get_ensemble_product_8" title="Permalink to this definition"></a></dt>
+<dd><p>Long-Range Ensemble Product 8; daily timestep, Build-Your-Own Products</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cnrfc_id</strong> (<em>str</em>) – forecast point (such as FOLC1)</p></li>
+<li><p><strong>interval</strong> (<em>str</em>) – URL query parameter for product interval, for example: ‘month’</p></li>
+<li><p><strong>value_type</strong> (<em>str</em>) – URL query parameter for product valueType, for example: ‘sum’</p></li>
+<li><p><strong>plot_type</strong> (<em>str</em>) – URL query parameter for product plotType, for example: ‘probability’</p></li>
+<li><p><strong>table_type</strong> (<em>str</em>) – URL query parameter for product tableType, for example: ‘forecastInfo’</p></li>
+<li><p><strong>product_type</strong> (<em>str</em>) – URL query parameter for product productType, for example: ‘plot’</p></li>
+</ul>
+</dd>
+</dl>
+<p>Returns:
+:raises NotImplementedError:</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.ensemble_products.get_ensemble_product_9">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.ensemble_products.</span></span><span class="sig-name descname"><span class="pre">get_ensemble_product_9</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">water_year</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.ensemble_products.get_ensemble_product_9" title="Permalink to this definition"></a></dt>
+<dd><p>Long-Range Ensemble Product 9; daily timestep, Water Year Trend Plot</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cnrfc_id</strong> (<em>str</em>) – forecast point (such as FOLC1)</p></li>
+<li><p><strong>water_year</strong> (<em>str</em><em>, </em><em>int</em>) – water year for forecast</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>data and info</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(dict)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.ensemble_products.get_ensemble_product_issue_time">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.ensemble_products.</span></span><span class="sig-name descname"><span class="pre">get_ensemble_product_issue_time</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">product_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">content</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.ensemble_products.get_ensemble_product_issue_time" title="Permalink to this definition"></a></dt>
+<dd><p>the issuance time CNRFC reports on an ensemble product page (ensembleProduct.php); each product page has its own
+issuance time, a few minutes after its ensemble run</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cnrfc_id</strong> (<em>str</em>) – forecast point (such as FOLC1)</p></li>
+<li><p><strong>product_id</strong> (<em>int</em>) – numeric identifier for the ensemble product</p></li>
+<li><p><strong>content</strong> (<em>bytes</em>) – the product page content, if already requested; otherwise the page is requested</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>the issuance time, localized to America/Los_Angeles, or None if the product is not</dt><dd><p>available for the location (its menu button is not active) or the page lists no issuance time</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(datetime.datetime or None)</p>
+</dd>
+<dt class="field-even">Raises</dt>
+<dd class="field-even"><p><strong>ValueError</strong> – if CNRFC does not serve ensemble products for the location (“Invalid ID”)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.ensemble_products.get_ensemble_product_url">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.ensemble_products.</span></span><span class="sig-name descname"><span class="pre">get_ensemble_product_url</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">product_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.ensemble_products.get_ensemble_product_url" title="Permalink to this definition"></a></dt>
+<dd><p>return the URL for the product display</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>product_id</strong> (<em>int</em>) – numeric identifier for the ensemble product</p></li>
+<li><p><strong>cnrfc_id</strong> (<em>str</em>) – forecast point (such as FOLC1)</p></li>
+<li><p><strong>data_format</strong> (<em>str</em>) – optional ‘Tabular’ suffix for building the ensemble product URL</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>the URL for the requested ensemble product for the specified forecast location and other optional args</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(str)</p>
+</dd>
+</dl>
+<p>Raises:</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.ensemble_products.get_seasonal_trend_tabular">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.ensemble_products.</span></span><span class="sig-name descname"><span class="pre">get_seasonal_trend_tabular</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">water_year</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.ensemble_products.get_seasonal_trend_tabular" title="Permalink to this definition"></a></dt>
+<dd><p>Long-Range Ensemble Product 7; daily timestep, Seasonal Trend Plot</p>
+<p>CNRFC Ensemble Product 7, includes Apr-Jul exceedance forecasts, Raw Obs Apr-Jul To Date, Raw Avg Apr-Jul To Date,
+Raw Daily Observation
+example url: <a class="reference external" href="https://www.cnrfc.noaa.gov/ensembleProductTabular.php?id=HLEC1&amp;prodID=7&amp;year=2013">https://www.cnrfc.noaa.gov/ensembleProductTabular.php?id=HLEC1&amp;prodID=7&amp;year=2013</a></p>
+<p>NOTE: the table’s columns changed partway through CNRFC’s archive (a column “schema change”), and the returned
+columns are the ones CNRFC lists for the requested water year: older years (e.g. 2022) have 90%, 75%, 50%, 25%,
+and 10% Exceedance columns and an NWS Apr-Jul Forecast column; recent years (e.g. 2027) have Min, 90%, 75%, 50%,
+25%, 10%, and Max Exceed columns and no NWS column</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cnrfc_id</strong> (<em>str</em>) – forecast point (such as FOLC1)</p></li>
+<li><p><strong>water_year</strong> (<em>str</em><em>, </em><em>int</em>) – water year for forecast</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>data and info</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(dict)</p>
+</dd>
+<dt class="field-even">Raises</dt>
+<dd class="field-even"><p><strong>ValueError</strong> – if CNRFC does not serve ensemble products for the location (“Invalid ID”)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.ensemble_products.get_water_year_trend_tabular">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.ensemble_products.</span></span><span class="sig-name descname"><span class="pre">get_water_year_trend_tabular</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">water_year</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.ensemble_products.get_water_year_trend_tabular" title="Permalink to this definition"></a></dt>
+<dd><p>Long-Range Ensemble Product 9; daily timestep, Water Year Trend Plot
+CNRFC Ensemble Product 9, which includes WY exceedance forecasts, Raw WY To Date Observation, Raw WY To Date
+Average, Raw Daily Observation</p>
+<p>NOTE: the table’s columns changed partway through CNRFC’s archive (a column “schema change”), and the returned
+columns are the ones CNRFC lists for the requested water year: older years (e.g. 2022) have 90%, 75%, 50%, 25%,
+and 10% Exceedance columns; recent years (e.g. 2027) add Min and Max columns and use ‘Exceed’</p>
+<p>Example url: <a class="reference external" href="https://www.cnrfc.noaa.gov/ensembleProductTabular.php?id=FOLC1&amp;prodID=9&amp;year=2027">https://www.cnrfc.noaa.gov/ensembleProductTabular.php?id=FOLC1&amp;prodID=9&amp;year=2027</a></p>
+<p>See also: <a class="reference external" href="https://www.cnrfc.noaa.gov/ensembleProductTabularCsv.php?id=FOLC1&amp;prodID=9&amp;year=2027">https://www.cnrfc.noaa.gov/ensembleProductTabularCsv.php?id=FOLC1&amp;prodID=9&amp;year=2027</a> (matches the tabular
+page for recent years; for older years it pads the old columns into the new layout, e.g. 2022 values are split)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cnrfc_id</strong> (<em>str</em>) – forecast point (such as FOLC1)</p></li>
+<li><p><strong>water_year</strong> (<em>str/int</em>) – water year for forecast</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>data and info</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(dict)</p>
+</dd>
+<dt class="field-even">Raises</dt>
+<dd class="field-even"><p><strong>ValueError</strong> – if CNRFC does not serve ensemble products for the location (“Invalid ID”)</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<span class="target" id="module-collect.cnrfc.gages"></span><section id="collect-cnrfc-gages">
+<h2>collect.cnrfc.gages<a class="headerlink" href="#collect-cnrfc-gages" title="Permalink to this headline"></a></h2>
+<p>gages and watershed info for CNRFC forecast points</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.gages.get_watershed">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.gages.</span></span><span class="sig-name descname"><span class="pre">get_watershed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.gages.get_watershed" title="Permalink to this definition"></a></dt>
+<dd><p>get associated hydrologic region for CNRFC forecast location</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>cnrfc_id</strong> (<em>str</em>) – forecast point (such as FOLC1)</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>CNRFC watershed identifier</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>key (str)</p>
+</dd>
+<dt class="field-even">Raises</dt>
+<dd class="field-even"><p><strong>ValueError</strong> – </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.gages.get_watershed_formatted">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.gages.</span></span><span class="sig-name descname"><span class="pre">get_watershed_formatted</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">watershed</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.gages.get_watershed_formatted" title="Permalink to this definition"></a></dt>
+<dd><p>get display label for CNRFC watershed group</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>watershed</strong> (<em>str</em>) – the CNRFC watershed identifier string</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>the display label, with formatting for the watershed, or the original watershed value if lookup misses</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(str)</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<span class="target" id="module-collect.cnrfc._utils"></span><section id="collect-cnrfc-utils">
+<h2>collect.cnrfc._utils<a class="headerlink" href="#collect-cnrfc-utils" title="Permalink to this headline"></a></h2>
+<p>internal utility functions for CNRFC product requests and parsing</p>
+</section>
+<span class="target" id="module-collect.cnrfc.watersheds"></span><section id="collect-cnrfc-watersheds">
+<h2>collect.cnrfc.watersheds<a class="headerlink" href="#collect-cnrfc-watersheds" title="Permalink to this headline"></a></h2>
+<p>access resources provided via CNRFC’s public CSV archive interface, which bundles short- and long-range single-value
+(deterministic) and ensemble forecast products by watershed in a compressed CSV file</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.watersheds.download_watershed_file">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.watersheds.</span></span><span class="sig-name descname"><span class="pre">download_watershed_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">watershed</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date_string</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">forecast_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duration</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_content</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.watersheds.download_watershed_file" title="Permalink to this definition"></a></dt>
+<dd><p>download short range ensemble, deterministic forecast, and seasonal outlook for the watershed as zipped file, unzip,
+save as csv to path</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>watershed</strong> (<em>str</em>) – the forecast group identifier</p></li>
+<li><p><strong>date_string</strong> (<em>str</em>) – the forecast issuance date as a YYYYMMDDHH formatted string</p></li>
+<li><p><strong>forecast_type</strong> (<em>str</em>) – one of deterministic or ensemble</p></li>
+<li><p><strong>duration</strong> (<em>str</em>) – forecast data timestep (hourly or daily); required for ensemble files, optional for
+deterministic files (hourly only)</p></li>
+<li><p><strong>path</strong> (<em>str</em>) – file name including file path</p></li>
+<li><p><strong>return_content</strong> (<em>bool</em>) – flag to include the retrieved content as io.BytesIO</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>file name including file path or a tuple of file content and the file name</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(path or tuple)</p>
+</dd>
+<dt class="field-even">Raises</dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>ValueError</strong> – raised when invalid forecast_type is provided, duration is missing for an ensemble file, or
+    duration is ‘daily’ for a deterministic file (deterministic watershed files are hourly only)</p></li>
+<li><p><strong>zipfile.BadZipFile</strong> – raised when zipfile throws BadZipFile or when user requests zipfile for a watershed,
+    forecast type and date/time that does not resolve to a valid product URL</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.watersheds.get_deterministic_forecast_watershed">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.watersheds.</span></span><span class="sig-name descname"><span class="pre">get_deterministic_forecast_watershed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">watershed</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date_string</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">acre_feet</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pdt_convert</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">as_pdt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.watersheds.get_deterministic_forecast_watershed" title="Permalink to this definition"></a></dt>
+<dd><p>download the short-range hourly deterministic forecasts for an entire watershed as a zipped file, extract the file
+contents and optionally convert units and timezone information and return as a date/time-indexed DataFrame with
+additional metadata</p>
+<p>See <a class="reference external" href="https://www.cnrfc.noaa.gov/deterministicHourlyProductCSV.php">https://www.cnrfc.noaa.gov/deterministicHourlyProductCSV.php</a></p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>watershed</strong> (<em>str</em>) – the string identifier for the watershed</p></li>
+<li><p><strong>date_string</strong> (<em>str</em>) – date as a string in format YYYYMMDDHH</p></li>
+<li><p><strong>acre_feet</strong> (<em>bool</em>) – flag to convert flow forecasts to volumes in acre-feet</p></li>
+<li><p><strong>pdt_convert</strong> (<em>bool</em>) – flag to convert to Pacific timezone</p></li>
+<li><p><strong>as_pdt</strong> (<em>bool</em>) – retired; raises ValueError if True (it labeled the GMT times as Pacific without converting
+them). Use pdt_convert=True</p></li>
+<li><p><strong>cnrfc_id</strong> (<em>str</em>) – optional single forecast location for filtering</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>dictionary with data (dataframe) entry and info metadata dict; the index is localized to UTC (named</dt><dd><p>’GMT’), or America/Los_Angeles with pdt_convert; info ‘issue_time’ (None unless the latest cycle) and
+‘downloaded’ are datetimes localized to America/Los_Angeles</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(dict)</p>
+</dd>
+<dt class="field-even">Raises</dt>
+<dd class="field-even"><p><strong>zipfile.BadZipFile</strong> – raised when zipfile throws BadZipFile or when user requests zipfile for a date/time that
+    does not resolve to a valid product</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.watersheds.get_ensemble_forecast_watershed">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.watersheds.</span></span><span class="sig-name descname"><span class="pre">get_ensemble_forecast_watershed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">watershed</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date_string</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">acre_feet</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pdt_convert</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">as_pdt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cnrfc_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.watersheds.get_ensemble_forecast_watershed" title="Permalink to this definition"></a></dt>
+<dd><p>download short-range (hourly) projections or long-range (daily) seasonal outlook for the watershed as zipped file,
+extract the file contents and optionally convert units and timezone information and return as a date/time-indexed
+DataFrame with additional metadata</p>
+<dl class="simple">
+<dt>See <a class="reference external" href="https://www.cnrfc.noaa.gov/ensembleHourlyProductCSV.php">https://www.cnrfc.noaa.gov/ensembleHourlyProductCSV.php</a></dt><dd><p><a class="reference external" href="https://www.cnrfc.noaa.gov/ensembleProductCSV.php">https://www.cnrfc.noaa.gov/ensembleProductCSV.php</a></p>
+</dd>
+</dl>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>watershed</strong> (<em>str</em>) – the forecast group identifier</p></li>
+<li><p><strong>duration</strong> (<em>str</em>) – forecast data timestep (hourly or daily)</p></li>
+<li><p><strong>date_string</strong> (<em>str</em>) – the forecast issuance date as a YYYYMMDDHH formatted string</p></li>
+<li><p><strong>acre_feet</strong> (<em>bool</em>) – flag to convert flows to volumes</p></li>
+<li><p><strong>pdt_convert</strong> (<em>bool</em>) – flag to convert from UTC/GMT to Pacific timezone</p></li>
+<li><p><strong>as_pdt</strong> (<em>bool</em>) – retired; raises ValueError if True (it labeled the GMT times as Pacific without converting
+them). Use pdt_convert=True</p></li>
+<li><p><strong>cnrfc_id</strong> (<em>str</em>) – the 5-character CNRFC forecast location code</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>dictionary with data (dataframe) entry and info metadata dict; the index is localized to UTC (named</dt><dd><p>’GMT’), or America/Los_Angeles with pdt_convert; info ‘issue_time’ (None unless the latest cycle) and
+‘downloaded’ are datetimes localized to America/Los_Angeles, and ‘first_ordinate’ is a datetime in the
+index’s zone</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(dict)</p>
+</dd>
+<dt class="field-even">Raises</dt>
+<dd class="field-even"><p><strong>zipfile.BadZipFile</strong> – raised when zipfile throws BadZipFile or when user requests zipfile for a date/time that
+    does not resolve to a valid product</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="collect.cnrfc.watersheds.get_watershed_forecast_issue_time">
+<span class="sig-prename descclassname"><span class="pre">collect.cnrfc.watersheds.</span></span><span class="sig-name descname"><span class="pre">get_watershed_forecast_issue_time</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">duration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">watershed</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date_string</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deterministic</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#collect.cnrfc.watersheds.get_watershed_forecast_issue_time" title="Permalink to this definition"></a></dt>
+<dd><p>get “last modified” date/time stamp from CNRFC watershed ensemble product table</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>duration</strong> (<em>str</em>) – one of ‘daily’ or ‘hourly’</p></li>
+<li><p><strong>watershed</strong> (<em>str</em>) – the name of the watershed forecast group</p></li>
+<li><p><strong>date_string</strong> (<em>None</em><em> or </em><em>str</em>) – None for the latest forecast product or the the YYYYMMDDHH-formatted date</p></li>
+<li><p><strong>deterministic</strong> (<em>bool</em>) – flag for whether the watershed deterministic forecast is specified</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>the specified last modified date for the watershed product, localized to</dt><dd><p>America/Los_Angeles</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p>(datetime.datetime or None)</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="alert.html" class="btn btn-neutral float-left" title="collect.alert" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="dwr.html" class="btn btn-neutral float-right" title="collect.dwr" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, MBK Engineers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Setup instructions &mdash; collect 0.1 documentation</title>
+      <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="_static/css/theme.css" type="text/css" />
+      <link rel="stylesheet" href="_static/css/custom.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+        <script src="_static/jquery.js"></script>
+        <script src="_static/underscore.js"></script>
+        <script src="_static/doctools.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="author" title="About these documents" href="about.html" />
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Example usage" href="examples.html" />
+    <link rel="prev" title="About collect" href="about.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+            <a href="index.html" class="icon icon-home"> collect
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="about.html">About collect</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="about.html#project-source-code">Project Source Code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="about.html#contributing">Contributing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="about.html#updating-documentation">Updating Documentation</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Setup instructions</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#create-a-virtual-environment">Create a virtual environment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#install-the-latest-version-directly-from-github">Install the latest version directly from GitHub</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#upgrading">Upgrading</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#download-source-code">Download source code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#install-collect">Install <code class="docutils literal notranslate"><span class="pre">collect</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#optional-extras">Optional extras</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#updating-documentation">Updating Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#namespace">Namespace</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#adding-new-modules">Adding new modules</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Example usage</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="reference/index.html">collect</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="reference/alert.html">collect.alert</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="reference/alert.html#collect-alert-alert">collect.alert.alert</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="reference/cnrfc.html">collect.cnrfc</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="reference/cnrfc.html#collect-cnrfc-cnrfc">collect.cnrfc.cnrfc</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/cnrfc.html#collect-cnrfc-constants">collect.cnrfc.constants</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/cnrfc.html#collect-cnrfc-ensemble-products">collect.cnrfc.ensemble_products</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/cnrfc.html#collect-cnrfc-gages">collect.cnrfc.gages</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/cnrfc.html#collect-cnrfc-utils">collect.cnrfc._utils</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/cnrfc.html#collect-cnrfc-watersheds">collect.cnrfc.watersheds</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="reference/dwr.html">collect.dwr</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="reference/dwr.html#collect-dwr-b120">collect.dwr.b120</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/dwr.html#collect-dwr-casgem">collect.dwr.casgem</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/dwr.html#collect-dwr-cawdl-cawdl">collect.dwr.cawdl.cawdl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/dwr.html#collect-dwr-cdec">collect.dwr.cdec</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="reference/dwr.html#collect-dwr-cdec-queries">collect.dwr.cdec.queries</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="reference/dwr.html#collect-dwr-errors">collect.dwr.errors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/dwr.html#collect-dwr-info">collect.dwr.info</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/dwr.html#collect-dwr-swp">collect.dwr.swp</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/dwr.html#collect-dwr-wsi">collect.dwr.wsi</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="reference/nid.html">collect.nid</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="reference/nid.html#collect-nid-nid">collect.nid.nid</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="reference/usace.html">collect.usace</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="reference/usace.html#collect-usace-wcds">collect.usace.wcds</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="reference/usgs.html">collect.usgs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="reference/usgs.html#collect-usgs-usgs">collect.usgs.usgs</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="reference/utils.html">collect.utils</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="reference/utils.html#collect-utils-utils">collect.utils.utils</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="reference/cvo.html">collect.cvo</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="reference/cvo.html#collect-cvo-cvo">collect.cvo.cvo</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">collect</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home"></a> &raquo;</li>
+      <li>Setup instructions</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/installation.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="setup-instructions">
+<h1>Setup instructions<a class="headerlink" href="#setup-instructions" title="Permalink to this headline"></a></h1>
+<section id="create-a-virtual-environment">
+<h2>Create a virtual environment<a class="headerlink" href="#create-a-virtual-environment" title="Permalink to this headline"></a></h2>
+<p>Create a virtual environment, specifying Python version &gt;=3.11:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$ python -m venv ~/.virtualenvs/collect
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This depends on the location/name of your Python 3 executable. On windows, check the location of your Python installation with <code class="docutils literal notranslate"><span class="pre">where</span></code>. On MacOS, use <code class="docutils literal notranslate"><span class="pre">which</span></code>.</p>
+</div>
+</section>
+<section id="install-the-latest-version-directly-from-github">
+<h2>Install the latest version directly from GitHub<a class="headerlink" href="#install-the-latest-version-directly-from-github" title="Permalink to this headline"></a></h2>
+<p>If you are setting up <code class="docutils literal notranslate"><span class="pre">collect</span></code> for direct use in another project, you can install it directly from GitHub:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$ python -m pip install "git+https://github.com/MBKEngineers/collect.git@main"
+</pre></div>
+</div>
+<p>Specify a particular version number:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$ python -m pip install "git+https://github.com/MBKEngineers/collect.git@v0.0.6"
+</pre></div>
+</div>
+<p>Specify a particular commit:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$ python -m pip install "git+https://github.com/MBKEngineers/collect.git@1fc560e82ec542c39121a858f76cd02f60f488f5"
+</pre></div>
+</div>
+<section id="upgrading">
+<h3>Upgrading<a class="headerlink" href="#upgrading" title="Permalink to this headline"></a></h3>
+<p>Upgrade to a particular version:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$ python -m pip install --upgrade "collect @ git+https://github.com/MBKEngineers/collect.git@v0.0.6"
+</pre></div>
+</div>
+</section>
+</section>
+<section id="download-source-code">
+<h2>Download source code<a class="headerlink" href="#download-source-code" title="Permalink to this headline"></a></h2>
+<p>If you are setting up <code class="docutils literal notranslate"><span class="pre">collect</span></code> for a development environment, follow these steps to download the source code and install the library in editable mode.</p>
+<p>Download the project source code from <a class="reference external" href="https://github.com/MBKEngineers/collect.git">https://github.com/MBKEngineers/collect.git</a>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$ git clone https://github.com/MBKEngineers/collect.git
+</pre></div>
+</div>
+</section>
+<section id="install-collect">
+<h2>Install <code class="docutils literal notranslate"><span class="pre">collect</span></code><a class="headerlink" href="#install-collect" title="Permalink to this headline"></a></h2>
+<p>Install <code class="docutils literal notranslate"><span class="pre">collect</span></code> to the active virtual environment as a Python package available for local use. The editable flag (<code class="docutils literal notranslate"><span class="pre">-e</span></code>) ensures any changes made to your local repository propagate to the virtual environment:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$ cd collect
+$ python -m pip install -e .
+</pre></div>
+</div>
+</section>
+<section id="optional-extras">
+<h2>Optional extras<a class="headerlink" href="#optional-extras" title="Permalink to this headline"></a></h2>
+<p>Some modules depend on packages that are not installed by default. Install them as extras:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Extra</p></th>
+<th class="head"><p>Installs</p></th>
+<th class="head"><p>Needed for</p></th>
+<th class="head"><p>System requirements</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cvo</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tabula-py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">collect.cvo</span></code> (CVO monthly report PDFs)</p></td>
+<td><p>Java (see <a class="reference external" href="https://tabula-py.readthedocs.io/en/latest/getting_started.html">tabula-py setup</a>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">swp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pdftotext</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">collect.dwr.swp.get_raw_text</span></code>, <code class="docutils literal notranslate"><span class="pre">collect.dwr.swp.get_oco_tabular_data</span></code></p></td>
+<td><p>Poppler (see <a class="reference external" href="https://github.com/jalan/pdftotext#os-dependencies">pdftotext setup</a>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">filters</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scipy</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">collect.utils.filters</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">docs</span></code></p></td>
+<td><p>Sphinx and themes</p></td>
+<td><p>Building the documentation</p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>From a local clone:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$ python -m pip install -e ".[cvo]"
+</pre></div>
+</div>
+<p>From GitHub:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$ python -m pip install "collect[cvo] @ git+https://github.com/MBKEngineers/collect.git@main"
+</pre></div>
+</div>
+<p>Combine extras with commas, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;.[cvo,swp,filters]&quot;</span></code>.</p>
+</section>
+<section id="updating-documentation">
+<h2>Updating Documentation<a class="headerlink" href="#updating-documentation" title="Permalink to this headline"></a></h2>
+<p>The collect module uses Sphinx to generate documentation from doc-strings in the project. This dependency is included as an extra. To update and access documentation files, make sure that Sphinx is installed:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$ python -m pip install -e ".[docs]"
+</pre></div>
+</div>
+</section>
+<section id="namespace">
+<h2>Namespace<a class="headerlink" href="#namespace" title="Permalink to this headline"></a></h2>
+<p>Note, there is one other Python package on PyPi named  <code class="docutils literal notranslate"><span class="pre">collect</span></code>.  However, it is not maintained and is dated 2011, so not expecting MBK codebase to use that tool.</p>
+</section>
+<section id="adding-new-modules">
+<h2>Adding new modules<a class="headerlink" href="#adding-new-modules" title="Permalink to this headline"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">collect</span></code> now includes a command line interface for starting a new module called <code class="docutils literal notranslate"><span class="pre">collect-start</span></code>. Initialize a new module from a template with:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$ collect-start modulename
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="about.html" class="btn btn-neutral float-left" title="About collect" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="examples.html" class="btn btn-neutral float-right" title="Example usage" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, MBK Engineers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>
