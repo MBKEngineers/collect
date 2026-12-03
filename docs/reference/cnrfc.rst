@@ -10,8 +10,17 @@
    .. automodule:: collect.cnrfc.cnrfc
       :members:
 
+   .. automodule:: collect.cnrfc.constants
+      :members:
+
+   .. automodule:: collect.cnrfc.ensemble_products
+      :members:
+
    .. automodule:: collect.cnrfc.gages
       :members:
 
-   .. automodule:: collect.cnrfc.utilities
+   .. automodule:: collect.cnrfc._utils
+      :members:
+
+   .. automodule:: collect.cnrfc.watersheds
       :members:

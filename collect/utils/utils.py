@@ -17,13 +17,10 @@ from requests.packages.urllib3.util.retry import Retry
 from requests.adapters import HTTPAdapter
 
 
-# alternate timezone representation depending on Python version
-try:
-    from zoneinfo import ZoneInfo
-    tz_function = ZoneInfo
-except:
-    from pytz import timezone
-    tz_function = timezone
+from zoneinfo import ZoneInfo
+
+# timezone constructor, kept for existing callers (collect requires Python >= 3.11, so zoneinfo is always available)
+tz_function = ZoneInfo
 
 
 def get_session_response(url, auth=None, verify=None):
@@ -51,20 +48,20 @@ def get_session_response(url, auth=None, verify=None):
 def get_web_status(url):
     """
     check status of a URL
-    """  
+    """
     try:
         response = requests.get(url)
         # Raises a HTTPError if the status is 4xx, 5xx
-        response.raise_for_status()  
-    
+        response.raise_for_status()
+
     # connection error or timeout
     except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
         return False
-    
+
     # 4xx or 5xx error
     except requests.exceptions.HTTPError:
         return False
-    
+
     # site is up and working
     else:
         return True
@@ -101,19 +98,14 @@ def get_water_year(datetime_structure):
 
 def get_localized_datetime(naive_datetime, timezone_string):
     """
-    provides cross-version support for python versions before existence of zoneinfo module
+    attach a timezone to a naive datetime, keeping its wall-clock time; for a time repeated when clocks fall back,
+    the first occurrence is used unless the datetime has fold=1
 
     Arguments:
         naive_datetime (datetime.datetime): a datetime without any timezone information
-        timezone_string (str): the string identifier for the desired timezone (i.e. 'UTC' or 'US/Pacific')
+        timezone_string (str): the IANA identifier for the desired timezone (i.e. 'UTC' or 'America/Los_Angeles')
     Returns:
         result (datetime.datetime): a python datetime structure with timezone localization
     """
     assert naive_datetime.tzinfo is None
-
-    try:
-        expected_tz = timezone(timezone_string)
-        result = expected_tz.localize(naive_datetime)
-    except:
-        result = naive_datetime.replace(tzinfo=ZoneInfo(timezone_string))
-    return result
+    return naive_datetime.replace(tzinfo=ZoneInfo(timezone_string))

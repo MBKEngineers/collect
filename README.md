@@ -30,9 +30,6 @@ $ python -m pip install -e .
 ### Install Java
 If you plan to use the `collect.cvo` module which depends on `tabula-py`, you will need to install Java.  Follow the instructions at: https://tabula-py.readthedocs.io/en/latest/getting_started.html
 
-### Configure package variables
-Add username and password credentials to a `.env` file to enable downloading data from password-protected sources.
-
 ### Updating Documentation
 The `collect` module uses Sphinx to generate documentation from doc-strings in the project.  To update and access documentation files, make sure that Sphinx is installed:
 ```

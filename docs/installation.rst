@@ -41,17 +41,6 @@ The collect module uses Sphinx to generate documentation from doc-strings in the
    $ python -m pip install -e ".[docs]"
 
 
-Configure package variables
-----------------------------------------
-Create a ``.env`` file containing the path to installed ChromeDriver for use with Selenium. If accessing password-protected data, include your credentials in the ``.env`` file.::
-
-   CHROMEDRIVER=/usr/local/bin/chromedriver
-   CNRFC_USER=
-   CNRFC_PASSWORD=
-   WATERBOARDS_USER=
-   WATERBOARDS_PASSWORD=
-
-
 Namespace
 ----------------------------------------
 Note, there is one other Python package on PyPi named  ``collect``.  However, it is not maintained and is dated 2011, so not expecting MBK codebase to use that tool.

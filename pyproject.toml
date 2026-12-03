@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 include = ["collect*"]
 
 [project]
-version = "0.0.4"
+version = "0.0.5"
 name = "collect"
 description = "Contains various web-scraping utilities used at MBK Engineers"
 readme = "README.md"
@@ -18,7 +18,6 @@ dependencies = [
   "html5lib==1.1",
   "pyOpenSSL==23.3.0",
   "python-dateutil==2.9.0",
-  "python-dotenv==1.0.0",
   "requests==2.32.3",
   "selenium==4.15.2",
   "tabula-py==2.10.0"
