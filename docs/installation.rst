@@ -7,15 +7,39 @@ Setup instructions
 
 Create a virtual environment
 ----------------------------------------
-Create a virtual environment, specifying Python version >=3.6::
+Create a virtual environment, specifying Python version >=3.11::
 
    $ python -m venv ~/.virtualenvs/collect
 
 .. note:: This depends on the location/name of your Python 3 executable. On windows, check the location of your Python installation with ``where``. On MacOS, use ``which``.
 
 
+Install the latest version directly from GitHub
+------------------------------------------------
+If you are setting up ``collect`` for direct use in another project, you can install it directly from GitHub::
+
+   $ python -m pip install "git+https://github.com/MBKEngineers/collect.git@main"
+
+Specify a particular version number::
+
+   $ python -m pip install "git+https://github.com/MBKEngineers/collect.git@v0.0.5"
+
+Specify a particular commit::
+
+   $ python -m pip install "git+https://github.com/MBKEngineers/collect.git@1fc560e82ec542c39121a858f76cd02f60f488f5"
+
+
+Upgrading
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Upgrade to a particular version::
+
+   $ python -m pip install --upgrade "collect @ git+https://github.com/MBKEngineers/collect.git@v0.0.5"
+
+
 Download source code
 ----------------------------------------
+If you are setting up ``collect`` for a development environment, follow these steps to download the source code and install the library in editable mode.
+
 Download the project source code from https://github.com/MBKEngineers/collect.git::
 
    $ git clone https://github.com/MBKEngineers/collect.git
