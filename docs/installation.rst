@@ -22,7 +22,7 @@ If you are setting up ``collect`` for direct use in another project, you can ins
 
 Specify a particular version number::
 
-   $ python -m pip install "git+https://github.com/MBKEngineers/collect.git@v0.0.5"
+   $ python -m pip install "git+https://github.com/MBKEngineers/collect.git@v0.0.6"
 
 Specify a particular commit::
 
@@ -33,7 +33,7 @@ Upgrading
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Upgrade to a particular version::
 
-   $ python -m pip install --upgrade "collect @ git+https://github.com/MBKEngineers/collect.git@v0.0.5"
+   $ python -m pip install --upgrade "collect @ git+https://github.com/MBKEngineers/collect.git@v0.0.6"
 
 
 Download source code
@@ -47,15 +47,49 @@ Download the project source code from https://github.com/MBKEngineers/collect.gi
 
 Install ``collect``
 ----------------------------------------
-Install ``collect`` to the active virtual environment as a Python package available for local use.  Use the ``setup.py`` file to install ``collect`` to the active virtual environment. Using the ``develop`` flag ensures any changes made to your local repository propagate to the virtual environment. To freeze the version of ``collect`` installed to the environment, use the ``install`` flag.::
-
-   $ cd collect
-   $ python setup.py develop
-
-Or, install package requirements to the active virtual environment with ``pip`` or ``pip3``::
+Install ``collect`` to the active virtual environment as a Python package available for local use. The editable flag (``-e``) ensures any changes made to your local repository propagate to the virtual environment::
 
    $ cd collect
    $ python -m pip install -e .
+
+
+Optional extras
+----------------------------------------
+Some modules depend on packages that are not installed by default. Install them as extras:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Extra
+     - Installs
+     - Needed for
+     - System requirements
+   * - ``cvo``
+     - ``tabula-py``
+     - ``collect.cvo`` (CVO monthly report PDFs)
+     - Java (see `tabula-py setup <https://tabula-py.readthedocs.io/en/latest/getting_started.html>`_)
+   * - ``swp``
+     - ``pdftotext``
+     - ``collect.dwr.swp.get_raw_text``, ``collect.dwr.swp.get_oco_tabular_data``
+     - Poppler (see `pdftotext setup <https://github.com/jalan/pdftotext#os-dependencies>`_)
+   * - ``filters``
+     - ``scipy``
+     - ``collect.utils.filters``
+     -
+   * - ``docs``
+     - Sphinx and themes
+     - Building the documentation
+     -
+
+From a local clone::
+
+   $ python -m pip install -e ".[cvo]"
+
+From GitHub::
+
+   $ python -m pip install "collect[cvo] @ git+https://github.com/MBKEngineers/collect.git@main"
+
+Combine extras with commas, e.g. ``".[cvo,swp,filters]"``.
 
 
 Updating Documentation
