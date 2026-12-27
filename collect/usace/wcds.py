@@ -16,6 +16,9 @@ import requests
 from collect import utils
 
 
+_PACIFIC = utils.tz_function('America/Los_Angeles')
+
+
 def get_water_year_data(reservoir, water_year, interval='d'):
     """
     Scrape water year operations data from Folsom entry on USACE-SPK's WCDS.
@@ -67,8 +70,8 @@ def get_water_year_data(reservoir, water_year, interval='d'):
     mask = df.index.str.contains('T24:')
     new_index[mask] += pd.Timedelta(days=1)
 
-    # create datetime index in US/Pacific time to match WCDS
-    df.index = pd.to_datetime(new_index.values, utc=True).tz_convert('US/Pacific')
+    # create datetime index in Pacific time to match WCDS
+    df.index = pd.to_datetime(new_index.values, utc=True).tz_convert(_PACIFIC.key)
 
     # Define variable for reservoir metadata
     metadata_dict = get_reservoir_metadata(reservoir, water_year, interval)
@@ -98,9 +101,9 @@ def get_data(reservoir, start_time, end_time, interval='d', clean_column_headers
     # Check that user-chosen water year is within range with data
     earliest_time = dt.datetime.strptime('1994-10-01', '%Y-%m-%d')
 
-    if start_time.tzname() in ['US/Pacific', 'PST', 'PDT']:
+    if start_time.tzname() in (_PACIFIC.key, 'US/Pacific', 'PST', 'PDT'):
         # supports either pytz or zoneinfo tzinfo objects on start_time
-        earliest_time = utils.get_localized_datetime(earliest_time, 'US/Pacific')
+        earliest_time = utils.get_localized_datetime(earliest_time, _PACIFIC.key)
 
     if start_time < earliest_time:
         print(f'No data for selected start date. Earliest possible start date selected instead: {earliest_time}')
@@ -322,22 +325,22 @@ def get_reservoir_metadata(reservoir, water_year, interval='d'):
 
 # the first FCR report with ANY valid values for the expected tables (data ending 2400 hours 27 AUG 2012); many
 # values are placeholders
-_FCR_START = dt.datetime(2012, 8, 27, 0, tzinfo=utils.tz_function('US/Pacific'))
+_FCR_START = dt.datetime(2012, 8, 27, 0, tzinfo=_PACIFIC)
 
 # the first report with valid values for most of each basin section's tables, by section; a section not listed
 # starts at _FCR_START
 _FCR_SECTION_START = {
-    'Sacramento Valley': dt.datetime(2014, 2, 5, 0, tzinfo=utils.tz_function('US/Pacific')),
-    'San Joaquin Valley': dt.datetime(2014, 5, 27, 0, tzinfo=utils.tz_function('US/Pacific')),
-    'Tulare Lake Basin': dt.datetime(2013, 8, 19, 0, tzinfo=utils.tz_function('US/Pacific')),
-    'Truckee River Basin': dt.datetime(2014, 5, 27, 0, tzinfo=utils.tz_function('US/Pacific')),
-    'Russian River Basin': dt.datetime(2014, 1, 13, 0, tzinfo=utils.tz_function('US/Pacific')),
-    'So. San Francisco Bay Basin': dt.datetime(2014, 5, 27, 0, tzinfo=utils.tz_function('US/Pacific')),
+    'Sacramento Valley': dt.datetime(2014, 2, 5, 0, tzinfo=_PACIFIC),
+    'San Joaquin Valley': dt.datetime(2014, 5, 27, 0, tzinfo=_PACIFIC),
+    'Tulare Lake Basin': dt.datetime(2013, 8, 19, 0, tzinfo=_PACIFIC),
+    'Truckee River Basin': dt.datetime(2014, 5, 27, 0, tzinfo=_PACIFIC),
+    'Russian River Basin': dt.datetime(2014, 1, 13, 0, tzinfo=_PACIFIC),
+    'So. San Francisco Bay Basin': dt.datetime(2014, 5, 27, 0, tzinfo=_PACIFIC),
 }
 
 
 # the first report with the Folsom forecast volumes table in the Sacramento Valley section
-_FCR_FOLSOM_START = dt.datetime(2019, 7, 1, 0, tzinfo=utils.tz_function('US/Pacific'))
+_FCR_FOLSOM_START = dt.datetime(2019, 7, 1, 0, tzinfo=_PACIFIC)
 
 
 # the basin sections of the FCR report, in report order
@@ -376,7 +379,7 @@ def _check_fcr_available(datetime_structure, table, start=_FCR_START):
     Arguments:
         datetime_structure (datetime.datetime): timezone-aware datetime object
         table (str): the table name for the warning, e.g. 'Sac Valley'
-        start (datetime.datetime): the first supported report date; defaults to 27 AUG 2012, US/Pacific
+        start (datetime.datetime): the first supported report date; defaults to 27 AUG 2012, Pacific time
     Returns:
         (bool): False if the requested date is before the first supported report
     """
@@ -402,7 +405,7 @@ def _count_fcr_days_ago(datetime_structure):
     assert datetime_structure.tzinfo is not None, '`datetime_structure` must be timezone aware'
 
     # data on WCDS is in Pacific
-    datetime_structure_pacific = datetime_structure.astimezone(utils.tz_function('US/Pacific'))
+    datetime_structure_pacific = datetime_structure.astimezone(_PACIFIC)
 
     # get today's date in pacific time
     today_pacific = dt.datetime.now(tz=datetime_structure_pacific.tzinfo).date()
@@ -446,7 +449,7 @@ def _get_fcr_report(datetime_structure, report=None):
 
     # the offset is relative to WCDS's current day, so confirm the report returned is for the requested date; e.g.
     # yesterday's report is not published until later in the day
-    requested = datetime_structure.astimezone(utils.tz_function('US/Pacific')).date()
+    requested = datetime_structure.astimezone(_PACIFIC).date()
     report_date = _get_fcr_report_date(content)
     if report_date != requested:
         returned = 'no data ending date' if report_date is None else f'data ending {report_date:%Y-%m-%d}'
@@ -476,13 +479,13 @@ def _get_fcr_report_generated(content):
     Arguments:
         content (str): the FCR report text
     Returns:
-        (datetime.datetime or None): the generated time in US/Pacific, or None if the header is not found
+        (datetime.datetime or None): the generated time in America/Los_Angeles, or None if the header is not found
     """
     match = re.search(r'Report Generated\s+(\d{1,2} [A-Za-z]{3} \d{4}) @ (\d{4})', content)
     if match is None:
         return None
     generated = dt.datetime.strptime(f'{match.group(1)} {match.group(2)}', '%d %b %Y %H%M')
-    return utils.get_localized_datetime(generated, 'US/Pacific')
+    return utils.get_localized_datetime(generated, _PACIFIC.key)
 
 
 def _get_fcr_section(content, basin):
@@ -1055,8 +1058,8 @@ def get_fcr_data(datetime_structure, nr_value=None):
             defaults to None, the same as blank and not-applicable (----) entries, so values convert to float; pass 'NR'
             to keep not-reported entries distinguishable
     Returns:
-        (dict): 'date' (the report date, YYYY-MM-DD in US/Pacific), 'generated' (when the report was generated, a
-            US/Pacific datetime, or None if not found; a report is regenerated during the following days, so the same
+        (dict): 'date' (the report date, YYYY-MM-DD in Pacific time), 'generated' (when the report was generated, a
+            Pacific datetime, or None if not found; a report is regenerated during the following days, so the same
             date can return different versions), and each basin section in FCR_BASINS by name (e.g. 'Sacramento
             Valley'), with 'fcr' (the reservoir table, see `extract_basin_fcr_table`), 'totals' (the basin totals, see
             `extract_basin_totals`), and 'footnotes' (the footnotes as unparsed text, see `extract_basin_footnotes`);
@@ -1071,7 +1074,7 @@ def get_fcr_data(datetime_structure, nr_value=None):
     report = _get_fcr_report(datetime_structure)
 
     # the report date, which is in Pacific
-    date = f'{datetime_structure.astimezone(utils.tz_function("US/Pacific")):%Y-%m-%d}'
+    date = f'{datetime_structure.astimezone(_PACIFIC):%Y-%m-%d}'
 
     def extract(name, function, **kwargs):
         try:

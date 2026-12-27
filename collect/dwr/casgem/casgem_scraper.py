@@ -184,6 +184,6 @@ def get_casgem_data(casgem_id=None,
 
     # timezone conversion
     df.index = pd.to_datetime(df['Date'] + ' ' + df['Military Time (PST)'])
-    df.index = df.index.tz_localize('US/Pacific')
+    df.index = df.index.tz_localize('America/Los_Angeles')
 
     return { 'data': df, 'geography': geography }

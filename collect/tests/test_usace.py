@@ -12,12 +12,15 @@ from zoneinfo import ZoneInfo
 from collect.usace import wcds
 
 
+_PACIFIC = ZoneInfo('America/Los_Angeles')
+
+
 def _with_fcr_header(requested, content):
     """
     FCR report text with the "Data Ending" header for the requested date (Pacific) before `content`, for tests that
     mock the report fetch
     """
-    date = requested.astimezone(ZoneInfo('US/Pacific'))
+    date = requested.astimezone(_PACIFIC)
     month = f'{date:%b}'.upper()
     return f' Data Ending 2400 hours   {date:%d} {month} {date:%Y}\n{content}'
 
@@ -46,6 +49,17 @@ class TestUSACE(unittest.TestCase):
                          '2021-09-30 00:00:00',
                          '2021-10-01 00:00:00'])
 
+    def test_water_year_data_pacific_timezone(self):
+        """Use the canonical Pacific zone and retain winter and summer offsets."""
+        with (mock.patch.object(wcds.requests, 'get') as request,
+              mock.patch.object(wcds, 'get_reservoir_metadata', return_value={})):
+            request.return_value.content = (b'ISO 8601 Date Time,Storage,Storage notes\n'
+                                            b'2023-01-15T00:00:00-08:00,10,0\n'
+                                            b'2023-07-15T00:00:00-07:00,20,0\n')
+            index = wcds.get_water_year_data('buc', 2023)['data'].index
+        self.assertEqual(str(index.tz), 'America/Los_Angeles')
+        self.assertEqual(index.strftime('%H:%M %z').tolist(), ['00:00 -0800', '00:00 -0700'])
+
     def test_get_wcds_reservoirs(self):
         """
         show that 35 reservoirs exist in the internal collect record for WCDS reservoirs
@@ -54,8 +68,8 @@ class TestUSACE(unittest.TestCase):
 
     def test_get_wcds_data(self):
         result = wcds.get_wcds_data('sha',
-                                    dt.datetime(2023, 1, 15, tzinfo=ZoneInfo('US/Pacific')),
-                                    dt.datetime(2023, 2, 1, tzinfo=ZoneInfo('US/Pacific')),
+                                    dt.datetime(2023, 1, 15, tzinfo=_PACIFIC),
+                                    dt.datetime(2023, 2, 1, tzinfo=_PACIFIC),
                                     interval='d')
         self.assertEqual(result['data'].shape, (18, 16))
         self.assertEqual(result['data']['Storage'].tolist()[:4], [2235532.0, 2308907.0, 2357517.0, 2392661.0])
@@ -71,11 +85,11 @@ class TestUSACE(unittest.TestCase):
         self.assertTrue('Precip @ Dam (in; elev 712 ft)' in result['data headers'])
 
     def test_extract_basin_totals(self):
-        result = wcds.extract_basin_totals(dt.datetime(2025, 1, 1, tzinfo=ZoneInfo('US/Pacific')),
+        result = wcds.extract_basin_totals(dt.datetime(2025, 1, 1, tzinfo=_PACIFIC),
                                            basin='Sacramento Valley')
         self.assertEqual(float(result.loc['BASIN TOTALS', 'Percent Encroached']), 5.0)
         # earlier format without percent encroached or the total flood space encroached row
-        result = wcds.extract_basin_totals(dt.datetime(2015, 1, 1, tzinfo=ZoneInfo('US/Pacific')),
+        result = wcds.extract_basin_totals(dt.datetime(2015, 1, 1, tzinfo=_PACIFIC),
                                            basin='Sacramento Valley')
         self.assertEqual(result.loc['BASIN TOTALS'].tolist(),
                          [10469900.0, 7919960.0, 4238480.0, 40.0, -3681480.0, None])
@@ -91,7 +105,7 @@ class TestUSACE(unittest.TestCase):
             '                           ---- San Joaquin Valley ----',
         ])
         with mock.patch.object(wcds.utils, 'get_session_response') as mock_response:
-            requested = dt.datetime(2025, 1, 1, tzinfo=ZoneInfo('US/Pacific'))
+            requested = dt.datetime(2025, 1, 1, tzinfo=_PACIFIC)
             mock_response.return_value.text = _with_fcr_header(requested, report)
             return wcds.extract_basin_totals(requested, basin='Sacramento Valley', **kwargs)
 
@@ -139,7 +153,7 @@ class TestUSACE(unittest.TestCase):
             ' **  Percent Encroached',
         ]
         result = self._extract_basin_totals_from_lines(lines, 'Russian River Basin',
-                                                       dt.datetime(2026, 1, 22, tzinfo=ZoneInfo('US/Pacific')),
+                                                       dt.datetime(2026, 1, 22, tzinfo=_PACIFIC),
                                                        nr_value='NR')
         self.assertEqual(result.index.tolist(), ['BASIN TOTALS', 'TOTAL FLOOD SPACE ENCROACHED'])
         self.assertEqual(result.loc['BASIN TOTALS'].tolist(), [497500.0, 'NR', None, None, 'NR', 0.0])
@@ -150,7 +164,7 @@ class TestUSACE(unittest.TestCase):
         values printed without a space between them keep their own columns: an unfilled placeholder after a
         number, and two numbers (report data ending 27 MAY 2014)
         """
-        requested = dt.datetime(2014, 5, 27, tzinfo=ZoneInfo('US/Pacific'))
+        requested = dt.datetime(2014, 5, 27, tzinfo=_PACIFIC)
         result = self._extract_basin_totals_from_lines([
             '                           ---- San Joaquin Valley ----',
             '                -------------------- Storages -----------------------  Flood Control',
@@ -187,7 +201,7 @@ class TestUSACE(unittest.TestCase):
                 ' -------------- --------- --------- --------- -------- -------------- ---------------',
                 ' Del Valle:        77,000    39,000    27,797  36(  0)   -11,203(  0)  ----      ---',
                 ' ____________________________________________________________________________________',
-            ], 'So. San Francisco Bay Basin', dt.datetime(2026, 11, 19, tzinfo=ZoneInfo('US/Pacific')))
+            ], 'So. San Francisco Bay Basin', dt.datetime(2026, 11, 19, tzinfo=_PACIFIC))
         self.assertIsNone(result)
         mock_print.assert_not_called()
 
@@ -209,8 +223,7 @@ class TestUSACE(unittest.TestCase):
         FCR reports are only published for completed days (Pacific), so requests for today or a future
         date raise ValueError without querying WCDS; yesterday is the most recent valid request
         """
-        pacific = ZoneInfo('US/Pacific')
-        today = dt.datetime.now(tz=pacific).replace(hour=0, minute=0, second=0, microsecond=0)
+        today = dt.datetime.now(tz=_PACIFIC).replace(hour=0, minute=0, second=0, microsecond=0)
 
         with mock.patch.object(wcds.utils, 'get_session_response') as mock_response:
             mock_response.return_value.text = _with_fcr_header(today - dt.timedelta(days=1),
@@ -241,8 +254,7 @@ class TestUSACE(unittest.TestCase):
         before yesterday's is published, or a response without the header, raises ValueError rather than returning
         another day's data
         """
-        pacific = ZoneInfo('US/Pacific')
-        today = dt.datetime.now(tz=pacific).replace(hour=0, minute=0, second=0, microsecond=0)
+        today = dt.datetime.now(tz=_PACIFIC).replace(hour=0, minute=0, second=0, microsecond=0)
         yesterday = today - dt.timedelta(days=1)
 
         for content, returned in ((_with_fcr_header(yesterday - dt.timedelta(days=1), 'report text'),
@@ -267,8 +279,7 @@ class TestUSACE(unittest.TestCase):
         the returned date is the report date (Pacific), also when the request is in another timezone on a different
         calendar day
         """
-        pacific = ZoneInfo('US/Pacific')
-        today = dt.datetime.now(tz=pacific).replace(hour=0, minute=0, second=0, microsecond=0)
+        today = dt.datetime.now(tz=_PACIFIC).replace(hour=0, minute=0, second=0, microsecond=0)
         yesterday = today - dt.timedelta(days=1)
         # 18:00 Pacific is the next calendar day in UTC
         requested = yesterday.replace(hour=18).astimezone(ZoneInfo('UTC'))
@@ -282,16 +293,16 @@ class TestUSACE(unittest.TestCase):
             result = wcds.get_fcr_data(requested)
         self.assertEqual(result['date'], f'{yesterday:%Y-%m-%d}')
         self.assertEqual(result['generated'], today.replace(hour=12))
+        self.assertEqual(result['generated'].tzinfo, _PACIFIC)
 
     def test_get_fcr_report_generated(self):
         """
-        the generated time is read from the report header as a US/Pacific datetime, including single-digit days
+        the generated time is read from the report header as a Pacific datetime, including single-digit days
         """
-        pacific = ZoneInfo('US/Pacific')
         self.assertEqual(wcds._get_fcr_report_generated(' Report Generated 23 NOV 2026 @ 1200    \n'),
-                         dt.datetime(2026, 11, 23, 12, 0, tzinfo=pacific))
+                         dt.datetime(2026, 11, 23, 12, 0, tzinfo=_PACIFIC))
         self.assertEqual(wcds._get_fcr_report_generated(' Report Generated  7 FEB 2014 @ 1121'),
-                         dt.datetime(2014, 2, 7, 11, 21, tzinfo=pacific))
+                         dt.datetime(2014, 2, 7, 11, 21, tzinfo=_PACIFIC))
         self.assertIsNone(wcds._get_fcr_report_generated(' Data Ending 2400 hours   22 NOV 2026'))
 
     def test_get_fcr_report_date(self):
@@ -314,23 +325,23 @@ class TestUSACE(unittest.TestCase):
 
         Assertion should then use: 10.89 and 966823
         """
-        result = wcds.extract_basin_fcr_table(dt.datetime(2025, 1, 1, tzinfo=ZoneInfo('US/Pacific')), 'Sacramento Valley')
+        result = wcds.extract_basin_fcr_table(dt.datetime(2025, 1, 1, tzinfo=_PACIFIC), 'Sacramento Valley')
         self.assertEqual(float(result.loc['Oroville', 'Flood Control Parameters (Rain in.)']), 10.89)
         self.assertEqual(float(result.loc['Folsom', 'Gross Pool (acft)']), 966823)
 
     def test_get_fcr_folsom_forecast(self):
         # date has No Forecast rows in table
-        result = wcds._get_fcr_folsom_forecast(dt.datetime(2025, 1, 1, tzinfo=ZoneInfo('US/Pacific')))
+        result = wcds._get_fcr_folsom_forecast(dt.datetime(2025, 1, 1, tzinfo=_PACIFIC))
         self.assertEqual(float(result.loc['02JAN2025 12z', '3-Day Forecasted Volume']), 27573)
         self.assertEqual(float(result.loc['02JAN2025 18z', 'Top of Conservation (acft)']), 566823)
         # date has 5 forecast dates
-        result = wcds._get_fcr_folsom_forecast(dt.datetime(2025, 2, 2, tzinfo=ZoneInfo('US/Pacific')))
+        result = wcds._get_fcr_folsom_forecast(dt.datetime(2025, 2, 2, tzinfo=_PACIFIC))
         self.assertEqual(float(result.loc['03FEB2025 18z', '5-Day Forecasted Volume']), 228664)
 
     def test_get_fcr_data(self):
-        result = wcds.get_fcr_data(dt.datetime(2023, 1, 13, tzinfo=ZoneInfo('US/Pacific')))
+        result = wcds.get_fcr_data(dt.datetime(2023, 1, 13, tzinfo=_PACIFIC))
         self.assertEqual(list(result), ['date', 'generated', *wcds.FCR_BASINS])
-        self.assertEqual(result['generated'], dt.datetime(2023, 1, 18, 6, 57, tzinfo=ZoneInfo('US/Pacific')))
+        self.assertEqual(result['generated'], dt.datetime(2023, 1, 18, 6, 57, tzinfo=_PACIFIC))
         sacramento = result['Sacramento Valley']
         self.assertEqual(float(sacramento['fcr'].loc['Oroville', 'Flood Control Parameters (Rain in.)']), 13.06)
         self.assertEqual(float(sacramento['fcr'].loc['Folsom', 'Gross Pool (acft)']), 966823)
@@ -574,7 +585,7 @@ class TestUSACE(unittest.TestCase):
             ' ',
             ' *   Folsom (COE) Diagram not used in Calculations',
         ])
-        requested = dt.datetime(2014, 7, 28, tzinfo=ZoneInfo('US/Pacific'))
+        requested = dt.datetime(2014, 7, 28, tzinfo=_PACIFIC)
         with mock.patch('builtins.print') as mock_print:
             result = wcds.extract_basin_fcr_table(requested, 'Sacramento Valley', report=report)
         mock_print.assert_not_called()
@@ -603,7 +614,7 @@ class TestUSACE(unittest.TestCase):
         and without trailing blank lines; a marked reservoir row (e.g. "*Folsom:") and the column header markers are
         not footnotes; a section without footnotes returns None (report data ending 18 JAN 2020 and 23 APR 2017)
         """
-        requested = dt.datetime(2020, 1, 18, tzinfo=ZoneInfo('US/Pacific'))
+        requested = dt.datetime(2020, 1, 18, tzinfo=_PACIFIC)
         report = '\n'.join([
             '                           ---- Sacramento Valley ----',
             '                   (acft) (acft)***    (acft)  Pool       (acft)( **)  (in)    (acft)',
@@ -673,7 +684,7 @@ class TestUSACE(unittest.TestCase):
                 ' -------------- --------- --------- --------- -------- -------------- ---------------',
                 ' Coyote:         122,400    70,000    81,900  67         11,900( 23)  ----      ---',
                 ' ____________________________________________________________________________________',
-            ], 'Russian River Basin', dt.datetime(2026, 11, 19, tzinfo=ZoneInfo('US/Pacific')))
+            ], 'Russian River Basin', dt.datetime(2026, 11, 19, tzinfo=_PACIFIC))
         self.assertIsNone(result)
         mock_print.assert_called_once_with('WARNING: Russian River Basin basin totals not found in FCR report')
 
@@ -693,7 +704,7 @@ class TestUSACE(unittest.TestCase):
         extract_sac_valley_fcr_data warns that it is deprecated, at the caller's line, and returns the same table as
         extract_basin_fcr_table
         """
-        requested = dt.datetime(2026, 11, 19, tzinfo=ZoneInfo('US/Pacific'))
+        requested = dt.datetime(2026, 11, 19, tzinfo=_PACIFIC)
         report = '\n'.join([
             '                           ---- Sacramento Valley ----',
             ' -------------- --------- --------- --------- -------- -------------- ---------------',
@@ -713,7 +724,7 @@ class TestUSACE(unittest.TestCase):
         extract_folsom_fcr_data warns that it is deprecated, at the caller's line, and returns the same table as
         get_fcr_data(...)['Sacramento Valley']['folsom']
         """
-        requested = dt.datetime(2026, 11, 18, tzinfo=ZoneInfo('US/Pacific'))
+        requested = dt.datetime(2026, 11, 18, tzinfo=_PACIFIC)
         report = self._mock_fcr_report("""
           19NOV2026 12              566,823   365,307  38       -201,516(  0)        7,454;   14,687;   19,671;   27,968
           19NOV2026 18              566,823      -NR-     -NR-     -NR- (  0)        6,396;   11,952;   16,153;   23,620
@@ -746,8 +757,8 @@ class TestUSACE(unittest.TestCase):
             '                           ---- San Joaquin Valley ----',
         ])
         with mock.patch.object(wcds.utils, 'get_session_response') as mock_response:
-            mock_response.return_value.text = _with_fcr_header(dt.datetime(2025, 1, 1, tzinfo=ZoneInfo('US/Pacific')), report)
-            result = wcds.extract_basin_fcr_table(dt.datetime(2025, 1, 1, tzinfo=ZoneInfo('US/Pacific')), 'Sacramento Valley')
+            mock_response.return_value.text = _with_fcr_header(dt.datetime(2025, 1, 1, tzinfo=_PACIFIC), report)
+            result = wcds.extract_basin_fcr_table(dt.datetime(2025, 1, 1, tzinfo=_PACIFIC), 'Sacramento Valley')
 
         above = 'Above top of Conservation (acft)'
         self.assertEqual(result.loc['Indian Valley', above], -24900.0)
@@ -760,8 +771,8 @@ class TestUSACE(unittest.TestCase):
 
         # not-reported values are distinguishable from not-applicable (----) values when `nr_value` is given
         with mock.patch.object(wcds.utils, 'get_session_response') as mock_response:
-            mock_response.return_value.text = _with_fcr_header(dt.datetime(2025, 1, 1, tzinfo=ZoneInfo('US/Pacific')), report)
-            result = wcds.extract_basin_fcr_table(dt.datetime(2025, 1, 1, tzinfo=ZoneInfo('US/Pacific')), 'Sacramento Valley',
+            mock_response.return_value.text = _with_fcr_header(dt.datetime(2025, 1, 1, tzinfo=_PACIFIC), report)
+            result = wcds.extract_basin_fcr_table(dt.datetime(2025, 1, 1, tzinfo=_PACIFIC), 'Sacramento Valley',
                                                       nr_value='NR')
         self.assertEqual(result.loc['Oroville'].tolist(), [3425000.0, 'NR', 2780358.0, 81.0, 'NR', 0.0, 'NR', None])
         self.assertEqual(result.loc['Indian Valley', above], -24900.0)
@@ -818,10 +829,10 @@ class TestUSACE(unittest.TestCase):
             '                           ---- Tulare Lake Basin ----',
         ])
         with mock.patch.object(wcds.utils, 'get_session_response') as mock_response:
-            mock_response.return_value.text = _with_fcr_header(dt.datetime(2025, 10, 2, tzinfo=ZoneInfo('US/Pacific')), report)
-            result = partial(wcds.extract_basin_fcr_table, basin='San Joaquin Valley')(dt.datetime(2025, 10, 2, tzinfo=ZoneInfo('US/Pacific')))
-            result_nr = partial(wcds.extract_basin_fcr_table, basin='San Joaquin Valley')(dt.datetime(2025, 10, 2, tzinfo=ZoneInfo('US/Pacific')),
-                                                                 nr_value='NR')
+            requested = dt.datetime(2025, 10, 2, tzinfo=_PACIFIC)
+            mock_response.return_value.text = _with_fcr_header(requested, report)
+            result = wcds.extract_basin_fcr_table(requested, basin='San Joaquin Valley')
+            result_nr = wcds.extract_basin_fcr_table(requested, basin='San Joaquin Valley', nr_value='NR')
 
         # the "EBMUD Reservoirs" group label has no values and is dropped
         self.assertEqual(len(result), 26)
@@ -843,7 +854,7 @@ class TestUSACE(unittest.TestCase):
 
     def _extract_basin_from_text(self, extract, section_lines, **kwargs):
         with mock.patch.object(wcds.utils, 'get_session_response') as mock_response:
-            requested = dt.datetime(2025, 10, 2, tzinfo=ZoneInfo('US/Pacific'))
+            requested = dt.datetime(2025, 10, 2, tzinfo=_PACIFIC)
             mock_response.return_value.text = _with_fcr_header(requested, '\n'.join(section_lines))
             return extract(requested, **kwargs)
 
@@ -902,7 +913,7 @@ class TestUSACE(unittest.TestCase):
             for extract in (wcds.extract_basin_fcr_table, wcds.extract_basin_totals):
                 with self.subTest(extract=extract.__name__):
                     with self.assertRaisesRegex(ValueError, "basin must be one of .*; got 'Tulare'"):
-                        extract(dt.datetime(2025, 1, 1, tzinfo=ZoneInfo('US/Pacific')), basin='Tulare')
+                        extract(dt.datetime(2025, 1, 1, tzinfo=_PACIFIC), basin='Tulare')
             mock_response.assert_not_called()
 
     def test_extract_fcr_naive_datetime(self):
@@ -950,7 +961,7 @@ class TestUSACE(unittest.TestCase):
     def test_extract_fcr_data_cutoff(self):
         """
         each basin section's tables are unavailable before the first report with valid values for most of the
-        section: earlier requests return None without querying WCDS, and midnight US/Pacific on the start date
+        section: earlier requests return None without querying WCDS, and midnight Pacific time on the start date
         queries the report
         """
         starts = {'Sacramento Valley': dt.date(2014, 2, 5),
@@ -964,13 +975,12 @@ class TestUSACE(unittest.TestCase):
         tables += [(f'{basin} basin totals', basin, start, partial(wcds.extract_basin_totals, basin=basin))
                    for basin, start in starts.items()]
         tables += [('Folsom forecast volumes', 'Sacramento Valley', dt.date(2019, 7, 1), wcds._get_fcr_folsom_forecast)]
-        pacific = ZoneInfo('US/Pacific')
         for table, basin, start, extract in tables:
-            midnight = dt.datetime(start.year, start.month, start.day, tzinfo=pacific)
+            midnight = dt.datetime(start.year, start.month, start.day, tzinfo=_PACIFIC)
             with (self.subTest(table=table, extract=getattr(extract, '__name__', 'partial')),
                   mock.patch.object(wcds.utils, 'get_session_response') as mock_response,
                   mock.patch('builtins.print') as mock_print):
-                # one minute before midnight on the start date, in US/Pacific and in UTC
+                # one minute before midnight on the start date, in Pacific time and in UTC
                 for before in (midnight - dt.timedelta(minutes=1),
                                (midnight - dt.timedelta(minutes=1)).astimezone(ZoneInfo('UTC'))):
                     self.assertIsNone(extract(before))
@@ -1005,8 +1015,8 @@ class TestUSACE(unittest.TestCase):
             '                           ---- San Joaquin Valley ----',
         ])
         with mock.patch.object(wcds.utils, 'get_session_response') as mock_response:
-            mock_response.return_value.text = _with_fcr_header(dt.datetime(2014, 2, 5, tzinfo=ZoneInfo('US/Pacific')), report)
-            result = wcds.extract_basin_fcr_table(dt.datetime(2014, 2, 5, tzinfo=ZoneInfo('US/Pacific')), 'Sacramento Valley')
+            mock_response.return_value.text = _with_fcr_header(dt.datetime(2014, 2, 5, tzinfo=_PACIFIC), report)
+            result = wcds.extract_basin_fcr_table(dt.datetime(2014, 2, 5, tzinfo=_PACIFIC), 'Sacramento Valley')
         # the row reads "-2,255,711 (86)", which cannot be a percent encroached below top of conservation
         self.assertEqual(result.loc['Shasta'].tolist(),
                          [4552100.0, 3909571.0, 1653860.0, 36.0, -2255711.0, None, 58463.0, None])
@@ -1035,8 +1045,8 @@ class TestUSACE(unittest.TestCase):
             '                           ---- San Joaquin Valley ----',
         ])
         with mock.patch.object(wcds.utils, 'get_session_response') as mock_response:
-            mock_response.return_value.text = _with_fcr_header(dt.datetime(2014, 11, 16, tzinfo=ZoneInfo('US/Pacific')), report)
-            result = wcds.extract_basin_fcr_table(dt.datetime(2014, 11, 16, tzinfo=ZoneInfo('US/Pacific')), 'Sacramento Valley',
+            mock_response.return_value.text = _with_fcr_header(dt.datetime(2014, 11, 16, tzinfo=_PACIFIC), report)
+            result = wcds.extract_basin_fcr_table(dt.datetime(2014, 11, 16, tzinfo=_PACIFIC), 'Sacramento Valley',
                                                       nr_value='NR')
         self.assertEqual(result.index.tolist(), ['Shasta', 'Black Butte', 'East Park', 'Stony Gorge', 'Oroville',
                                                  'New Bullards', 'Indian Valley', 'Folsom'])
@@ -1049,7 +1059,7 @@ class TestUSACE(unittest.TestCase):
         tables are returned by basin section, and a table that fails to parse is returned as None without discarding
         the other tables; the report is retrieved once and passed to each table
         """
-        requested = dt.datetime.now(tz=ZoneInfo('US/Pacific')) - dt.timedelta(days=2)
+        requested = dt.datetime.now(tz=_PACIFIC) - dt.timedelta(days=2)
 
         def basin_fcr(*args, basin, **kwargs):
             if basin == 'Truckee River Basin':
@@ -1092,7 +1102,7 @@ class TestUSACE(unittest.TestCase):
         """
         with mock.patch.object(wcds.utils, 'get_session_response') as mock_response:
             with self.assertRaises(ValueError):
-                wcds.get_fcr_data(dt.datetime.now(tz=ZoneInfo('US/Pacific')))
+                wcds.get_fcr_data(dt.datetime.now(tz=_PACIFIC))
             mock_response.assert_not_called()
 
 if __name__ == '__main__':
