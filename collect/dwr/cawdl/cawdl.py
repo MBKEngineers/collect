@@ -25,7 +25,7 @@ def get_cawdl_data(site_id): # NEEDS UPDATES
 
     # read historical ground water timeseries from "recent groundwater level data" tab
     df = pandas.read_csv(table_url, header=2, skiprows=[1], parse_dates=[0], index_col=0)
-    # df = df.tz_localize('US/Pacific')
+    # df = df.tz_localize('America/Los_Angeles')
 
     # parse HTML file structure; extract station/well metadata
     well_info = {}
@@ -76,7 +76,7 @@ def get_cawdl_surface_water_data(site_id, water_year, variable, interval=None):
     df.columns = [df.columns[i][2] for i in range(n)]
     meta = df[f'Unnamed: {n}_level_2'].dropna()
     df.drop(f'Unnamed: {n}_level_2', axis=1, inplace=True)
-    # df = df.tz_localize('US/Pacific')
+    # df = df.tz_localize('America/Los_Angeles')
 
     site_info = get_cawdl_surface_water_site_report(site_id)['info']
 
