@@ -92,6 +92,33 @@ From GitHub::
 Combine extras with commas, e.g. ``".[cvo,swp,filters]"``.
 
 
+SWP reports on Windows
+----------------------------------------
+The SWP PDF readers import the Python module ``pdftotext``. Having
+``pdftotext.exe`` on your PATH alone won't satisfy that import.
+If you don't use the SWP PDF readers, you can skip this section.
+
+On 64-bit Windows, use the
+`prebuilt conda-forge package <https://anaconda.org/conda-forge/pdftotext>`_
+to install the Python extension and its Poppler libraries together.
+Use this environment in place of the virtual environment above.
+From a Miniforge Prompt in the directory containing ``pyproject.toml``, run::
+
+   conda create -n collect-swp -c conda-forge python=3.12 pip pdftotext=2.2.2
+   conda activate collect-swp
+   python -m pip install -e ".[swp]"
+
+The version matches the project's ``swp`` extra, so pip can reuse the installed
+extension without compiling it. Check both imports without downloading a report::
+
+   python -c "import pdftotext; from collect.dwr import swp; print(pdftotext.__file__)"
+
+If you see ``ModuleNotFoundError`` or ``DLL load failed``, run ``where python``
+and ``conda list pdftotext`` in the same prompt. The first Python path should
+point to ``collect-swp``. Reactivate it in each new terminal and select that
+interpreter in your IDE.
+
+
 Updating Documentation
 ----------------------------------------
 The collect module uses Sphinx to generate documentation from doc-strings in the project. This dependency is included as an extra. To update and access documentation files, make sure that Sphinx is installed::

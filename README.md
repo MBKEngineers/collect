@@ -75,6 +75,12 @@ $ python -m pip install "collect[cvo] @ git+https://github.com/MBKEngineers/coll
 
 Combine extras with commas, e.g. `".[cvo,swp,filters]"`.
 
+#### SWP reports on Windows
+
+For a prebuilt Python extension and its Poppler DLLs, follow the
+[Windows setup for SWP reports](docs/installation.rst#swp-reports-on-windows)
+before installing `.[swp]`.
+
 ### Updating Documentation
 The `collect` module uses Sphinx to generate documentation from doc-strings in the project.  To update and access documentation files, make sure that Sphinx is installed:
 ```
