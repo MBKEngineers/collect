@@ -208,6 +208,31 @@ def get_sensor_frame(station, start, end, sensor=None, duration=''):
     return df
 
 
+def get_runoff_forecast(station, start, end):
+    """
+    Get April-July (AJ) and water year (WY) runoff forecasts from CDEC.
+
+    Arguments:
+        station (str, list or tuple): one or more three-letter CDEC station IDs
+        start (datetime.date): first forecast date
+        end (datetime.date): last forecast date
+    Returns:
+        pandas.DataFrame: acre-feet indexed by STATION_ID and DATE TIME, with
+        10%, 50% and 90% exceedance forecasts for each period. Unavailable
+        forecasts are NaN.
+    """
+    sensors = {260: 'AJ 10%', 261: 'AJ 50%', 262: 'AJ 90%',
+               263: 'WY 10%', 264: 'WY 50%', 265: 'WY 90%'}
+    data = get_station_data(station, start, end, sensors=list(sensors), duration='E')
+    # A header-only CSV has no dates for read_csv to infer the index type.
+    data.index = pd.to_datetime(data.index)
+    forecasts = data.reset_index().pivot(index=['STATION_ID', 'DATE TIME'],
+                                         columns='SENSOR_NUMBER', values='VALUE')
+    # AJ records can predate the WY series at the same station.
+    forecasts = forecasts.reindex(columns=list(sensors)).rename(columns=sensors)
+    return forecasts.rename_axis(columns=None).sort_index()
+
+
 def get_station_metadata(station, as_geojson=False):
     """
     get the gage meta data and datum, monitor/flood/danger stage information

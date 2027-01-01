@@ -188,6 +188,39 @@ class TestCDEC(unittest.TestCase):
         self.assertIsInstance(result, pd.DataFrame)
         self.assertEqual(result['VALUE'].values.tolist(), [105419.0, 106489.0, 105931.0])
 
+    def test_get_runoff_forecast(self):
+        start, end = dt.date(2023, 2, 1), dt.date(2023, 3, 1)
+        csv = io.StringIO(textwrap.dedent("""\
+            STATION_ID,DURATION,SENSOR_NUMBER,SENSOR_TYPE,DATE TIME,OBS DATE,VALUE,DATA_FLAG,UNITS
+            YRS,E,262,AJ 90%,20230301 0000,20230301 0000,900000,,AF
+            YRS,E,260,AJ 10%,20230301 0000,20230301 0000,1500000,,AF
+            YRS,E,261,AJ 50%,20230301 0000,20230301 0000,1200000,,AF
+            YRS,E,263,WY 10%,20230301 0000,20230301 0000,2700000,,AF
+            YRS,E,264,WY 50%,20230301 0000,20230301 0000,2400000,,AF
+            YRS,E,265,WY 90%,20230301 0000,20230301 0000,2100000,,AF
+            AMF,E,261,AJ 50%,20230301 0000,20230301 0000,1300000,,AF
+            YRS,E,261,AJ 50%,20230201 0000,20230201 0000,1100000,,AF
+        """))
+        with unittest.mock.patch.object(cdec.queries, 'get_station_url', return_value=csv) as url:
+            result = cdec.get_runoff_forecast(['YRS', 'AMF'], start, end)
+        url.assert_called_once_with(['YRS', 'AMF'], start, end, data_format='CSV',
+                                    sensors=[260, 261, 262, 263, 264, 265], duration='E')
+
+        self.assertEqual(result.columns.tolist(), ['AJ 10%', 'AJ 50%', 'AJ 90%', 'WY 10%', 'WY 50%', 'WY 90%'])
+        self.assertEqual(result.index.names, ['STATION_ID', 'DATE TIME'])
+        self.assertEqual(result.loc['YRS'].index.tolist(), [pd.Timestamp(start), pd.Timestamp(end)])
+        self.assertEqual(result.loc[('YRS', pd.Timestamp(end))].tolist(),
+                         [1500000, 1200000, 900000, 2700000, 2400000, 2100000])
+        self.assertEqual(result.loc[('AMF', pd.Timestamp(end)), 'AJ 50%'], 1300000)
+        self.assertTrue(pd.isna(result.loc[('YRS', pd.Timestamp(start)), 'WY 50%']))
+
+    def test_get_runoff_forecast_empty(self):
+        csv = io.StringIO('STATION_ID,DURATION,SENSOR_NUMBER,SENSOR_TYPE,DATE TIME,OBS DATE,VALUE,DATA_FLAG,UNITS\n')
+        with unittest.mock.patch.object(cdec.queries, 'get_station_url', return_value=csv):
+            result = cdec.get_runoff_forecast('YRS', dt.date(2023, 9, 1), dt.date(2023, 9, 2))
+        self.assertEqual(result.shape, (0, 6))
+        self.assertIsInstance(result.index.levels[1], pd.DatetimeIndex)
+
     def test_get_station_data(self):
         """
         test duplicate function (with get_raw_station_csv) for retrieval of timeseries data
